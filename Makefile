@@ -1,0 +1,39 @@
+ifneq (,$(wildcard ./.env))
+    include .env
+    export
+endif
+
+DATABASE_URL := postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable
+
+migration-create:
+	migrate create -ext sql -dir internal/migration -seq $(name)
+
+migration-up:
+	migrate -path internal/migration -database "$(DATABASE_URL)" up
+
+migration-down:
+	migrate -path internal/migration -database "$(DATABASE_URL)" down
+	
+run:
+	go run ./cmd/app/main.go
+
+build:
+	go build ./cmd/app/main.go
+
+test:
+	go test -v ./...
+
+test-coverage:
+	go test -v -coverprofile=coverage.out ./...
+	go tool cover -html=coverage.out -o coverage.html
+
+mock:
+	mockery --all --output=internal/mocks
+
+swagger:
+	swag init -g internal/handler/routes/routes.go
+
+swagger-clean:
+	rm -rf docs
+
+.PHONY: migration-create migration-up migration-down run build test test-coverage mock swagger swagger-clean

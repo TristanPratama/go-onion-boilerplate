@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"go-onion-boilerplate/pkg/utils/helper"
 	"io"
+	"net/url"
 	"reflect"
 	"strings"
 	"sync"
@@ -86,7 +87,18 @@ func StrictBodyBinding(c *gin.Context, obj interface{}) error {
 
 func StrictQueryBinding(c *gin.Context, obj interface{}) error {
 	allowed := GetAllowedFields(obj, "form")
-	for key := range c.Request.URL.Query() {
+
+	rawQuery := c.Request.URL.RawQuery
+	if rawQuery == "" {
+		return nil
+	}
+
+	parsedQuery, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return errors.New("invalid_query_format")
+	}
+
+	for key := range parsedQuery {
 		if !allowed[key] {
 			return errors.New("unknown_field_" + key)
 		}
@@ -99,26 +111,30 @@ func StrictFormBinding(c *gin.Context, obj interface{}) error {
 	allowed := GetAllowedFields(obj, "form")
 
 	if err := c.Request.ParseForm(); err == nil {
-		for key := range c.Request.PostForm {
-			if !allowed[key] {
-				return errors.New("unknown_field_" + key)
-			}
+		if err := validateAllowedKeys(c.Request.PostForm, allowed); err != nil {
+			return err
 		}
 	}
 
 	if c.ContentType() == "multipart/form-data" {
 		form, err := c.MultipartForm()
 		if err == nil {
-			for key := range form.Value {
-				if !allowed[key] {
-					return errors.New("unknown_field_" + key)
-				}
+			if err := validateAllowedKeys(form.Value, allowed); err != nil {
+				return err
 			}
-			for key := range form.File {
-				if !allowed[key] {
-					return errors.New("unknown_field_" + key)
-				}
+			if err := validateAllowedKeys(form.File, allowed); err != nil {
+				return err
 			}
+		}
+	}
+
+	return nil
+}
+
+func validateAllowedKeys[T any](values map[string]T, allowed map[string]bool) error {
+	for key := range values {
+		if !allowed[key] {
+			return errors.New("unknown_field_" + key)
 		}
 	}
 

@@ -14,6 +14,7 @@ var (
 
 	// Specific errors
 	ErrRecordNotFound       = errors.New("record not found")
+	ErrInvalidFormatID      = errors.New("invalid format ID")
 	ErrInvalidFormatData    = errors.New("invalid format data")
 	ErrAuthNotProvided      = errors.New("authorization not provided")
 	ErrInvalidToken         = errors.New("invalid token")

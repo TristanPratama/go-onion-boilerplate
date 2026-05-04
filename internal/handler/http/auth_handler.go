@@ -30,10 +30,10 @@ func NewAuthHandler(authUC domain.AuthUsecase, b *utils.Binder, l logger.Interfa
 // @Accept       json
 // @Produce      json
 // @Param        request body request.SignUpReq true "Sign Up Request"
-// @Success      201 {object} utils.SuccessResponse
-// @Failure      400 {object} utils.ErrorResponse
-// @Failure      422 {object} utils.ValidationErrorResponse
-// @Failure      500 {object} utils.ErrorResponse
+// @Success      201 {object} response.SuccessResponse
+// @Failure      400 {object} response.ErrorResponse
+// @Failure      422 {object} response.ValidationErrorResponse
+// @Failure      500 {object} response.ErrorResponse
 // @Security     CsrfToken
 // @Router       /api/v1/signup [post]
 func (h *AuthHandler) SignUp(c *gin.Context) {
@@ -58,10 +58,10 @@ func (h *AuthHandler) SignUp(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Param        request body request.SignInReq true "Sign In Request"
-// @Success      200 {object} utils.SuccessResponse{data=map[string]string{token=string}}
-// @Failure      400 {object} utils.ErrorResponse
-// @Failure      422 {object} utils.ValidationErrorResponse
-// @Failure      500 {object} utils.ErrorResponse
+// @Success      200 {object} response.SuccessResponse{data=map[string]string{token=string}}
+// @Failure      400 {object} response.ErrorResponse
+// @Failure      422 {object} response.ValidationErrorResponse
+// @Failure      500 {object} response.ErrorResponse
 // @Security     CsrfToken
 // @Router       /api/v1/signin [post]
 func (h *AuthHandler) SignIn(c *gin.Context) {

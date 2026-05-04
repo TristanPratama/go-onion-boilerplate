@@ -7,7 +7,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// Todo represents a todo item entity
+// To-do item entity (domain model)
 type Todo struct {
 	ID          uint64         `gorm:"primaryKey;autoIncrement;column:id" json:"id" example:"1"`
 	UserID      uint64         `gorm:"column:user_id;index" json:"user_id" example:"1"`
@@ -20,7 +20,7 @@ type Todo struct {
 	User        *User          `gorm:"foreignKey:UserID;references:ID" json:"user,omitempty"`
 }
 
-// TodoRepository represent the todos repository contract
+// Repository contract for to-do items
 type TodoRepository interface {
 	Create(ctx context.Context, Todo *Todo) (*Todo, error)
 	Update(ctx context.Context, Todo *Todo) error
@@ -30,11 +30,11 @@ type TodoRepository interface {
 	HardDelete(ctx context.Context, id int64) error
 }
 
-// TodoUsecase represent the todos usecase contract
+// Use case contract for to-do items
 type TodoUsecase interface {
 	Create(ctx context.Context, todo *Todo) (*Todo, error)
 	Update(ctx context.Context, todo *Todo) error
 	Delete(ctx context.Context, id int64) error
-	FindByID(ctx context.Context, id int64) (*Todo, error)
+	GetByID(ctx context.Context, id int64) (*Todo, error)
 	FindByUserID(ctx context.Context, id int64, page int, limit int, keyword, sort, order string) (*PaginationResult, error)
 }

@@ -55,32 +55,3 @@ func AuthMiddleware(jwtService jwt.JWTService, l logger.Interface) gin.HandlerFu
 		c.Next()
 	}
 }
-
-// GetUserID retrieves user ID from context
-func GetUserID(c *gin.Context) (int64, bool) {
-	userID, exists := c.Get("user_id")
-	if !exists {
-		return 0, false
-	}
-	id, ok := userID.(int64)
-	return id, ok
-}
-
-// GetUserEmail retrieves user email from context
-func GetUserEmail(c *gin.Context) (string, bool) {
-	email, exists := c.Get("email")
-	if !exists {
-		return "", false
-	}
-	e, ok := email.(string)
-	return e, ok
-}
-
-// MustGetUserID retrieves user ID from context or panics
-func MustGetUserID(c *gin.Context) int64 {
-	userID, ok := GetUserID(c)
-	if !ok {
-		panic("user_id not found in context")
-	}
-	return userID
-}

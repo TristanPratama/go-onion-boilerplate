@@ -31,7 +31,8 @@ mock:
 	mockery --all --output=internal/mocks
 
 swagger:
-	swag init -g internal/handler/routes/routes.go
+	go run github.com/swaggo/swag/cmd/swag init -g ./internal/routes/routes.go
+
 
 swagger-clean:
 	rm -rf docs

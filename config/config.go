@@ -49,7 +49,9 @@ type (
 
 	// HTTP -.
 	HTTP struct {
-		Port                 string   `env-required:"true" env:"API_PORT"`
+		// Port -.
+		Port string `env-required:"true" env:"API_PORT"`
+		// Cors -.
 		CORSEnabled          bool     `env:"CORS_ENABLED" env-default:"true"`
 		CORSAllowOrigins     []string `env:"CORS_ALLOW_ORIGINS" env-default:"*"`
 		CORSAllowMethods     []string `env:"CORS_ALLOW_METHODS" env-default:"GET,POST,PUT,PATCH,DELETE,OPTIONS"`
@@ -57,12 +59,14 @@ type (
 		CORSExposeHeaders    []string `env:"CORS_EXPOSE_HEADERS" env-default:"Content-Length,X-CSRF-Token"`
 		CORSAllowCredentials bool     `env:"CORS_ALLOW_CREDENTIALS" env-default:"true"`
 		CORSMaxAge           int      `env:"CORS_MAX_AGE" env-default:"86400"` // 24 hours
-		RateLimitEnabled     bool     `env:"RATE_LIMIT_ENABLED" env-default:"true"`
-		RateLimitRequests    int      `env:"RATE_LIMIT_REQUESTS" env-default:"100"`
-		RateLimitPeriod      string   `env:"RATE_LIMIT_PERIOD" env-default:"1m"`
-		CSRFEnabled          bool     `env:"CSRF_ENABLED" env-default:"true"`
-		CSRFSecret           string   `env:"CSRF_SECRET" env-default:"32-byte-long-csrf-secret-key!!!"`
-		CSRFSecure           bool     `env:"CSRF_SECURE" env-default:"false"`
+		// Rate Limiting -.
+		RateLimitEnabled  bool   `env:"RATE_LIMIT_ENABLED" env-default:"true"`
+		RateLimitRequests int    `env:"RATE_LIMIT_REQUESTS" env-default:"100"`
+		RateLimitPeriod   string `env:"RATE_LIMIT_PERIOD" env-default:"1m"`
+		// CSRF -.
+		CSRFEnabled bool   `env:"CSRF_ENABLED" env-default:"true"`
+		CSRFSecret  string `env:"CSRF_SECRET" env-default:"32-byte-long-csrf-secret-key!!!"`
+		CSRFSecure  bool   `env:"CSRF_SECURE" env-default:"false"`
 	}
 
 	// JWT -.

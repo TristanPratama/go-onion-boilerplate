@@ -21,7 +21,7 @@ func NewCSRFHandler(r *gin.RouterGroup) {
 // @Tags         csrf
 // @Accept       json
 // @Produce      json
-// @Success      200 {object} utils.SuccessResponse{data=map[string]string{csrf_token=string}}
+// @Success      200 {object} response.SuccessResponse{data=map[string]string{csrf_token=string}}
 // @Router       /csrf-token [get]
 func (h *CSRFHandler) GetToken(c *gin.Context) {
 	token := csrf.Token(c.Request)

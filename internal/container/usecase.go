@@ -15,16 +15,16 @@ type UsecaseContainer struct {
 func newUsecaseContainer(infra *InfraContainer, services *ServiceContainer) *UsecaseContainer {
 	// Repositories
 	userRepo := gorm.NewUserRepo(infra.DB)
-	// todoRepo := gorm.NewTodoRepo(infra.DB)
+	todoRepo := gorm.NewTodoRepo(infra.DB)
 
 	// Use Cases
 	authUC := usecase.NewAuthUsecase(userRepo, services.Cache, services.Crypto, services.JWT)
 	userUC := usecase.NewUserUsecase(userRepo, services.Cache, services.Crypto)
-	// todoUC := usecase.NewTodoUsecase(todoRepo, services.Cache)
+	todoUC := usecase.NewTodoUsecase(todoRepo)
 
 	return &UsecaseContainer{
 		AuthUC: authUC,
 		UserUC: userUC,
-		// TodoUC: todoUC,
+		TodoUC: todoUC,
 	}
 }

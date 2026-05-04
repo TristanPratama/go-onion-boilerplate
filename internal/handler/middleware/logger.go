@@ -47,94 +47,135 @@ func LoggerMiddlewareWithConfig(l logger.Interface, cfg LoggerConfig) gin.Handle
 		path := c.Request.URL.Path
 		method := c.Request.Method
 
-		// Skip certain paths and methods
-		if shouldSkipPath(path, skipPaths) || skipMethods[method] {
+		if shouldSkipLogging(path, method, skipPaths, skipMethods) {
 			c.Next()
 			return
 		}
 
 		start := time.Now()
+		requestID := ensureRequestID(c)
 
-		// Add traceability - request_id
-		requestID := c.GetHeader(RequestIDHeader)
-		if requestID == "" {
-			requestID = uuid.New().String()
-		}
-		c.Header(RequestIDHeader, requestID)
-		c.Set("request_id", requestID)
-
-		// Recovery with logging (NO body reading!)
-		defer func() {
-			if err := recover(); err != nil {
-				l.Error("PANIC RECOVERED",
-					"request_id", requestID,
-					"error", fmt.Sprintf("%v", err),
-					"method", method,
-					"path", path,
-					"ip", c.ClientIP(),
-					"user_agent", c.Request.UserAgent(),
-					"stack", string(debug.Stack()),
-				)
-				utils.ResponseInternalServerError(c, "Internal server error")
-				c.Abort()
-			}
-		}()
-
+		defer recoverWithLog(c, l, requestID, method, path)
 		c.Next()
 
-		// Execution telemetry
 		latency := time.Since(start)
 		status := c.Writer.Status()
-
-		// Only log errors (4xx, 5xx) and slow requests (skip successful fast requests)
-		if status < 400 && latency <= cfg.SlowRequestThreshold {
+		if !shouldLogRequest(status, latency, cfg.SlowRequestThreshold) {
 			return
 		}
 
-		// Build log fields
-		fields := []interface{}{
+		fields := buildLogFields(c, requestID, method, path, status, latency, cfg.SlowRequestThreshold)
+		logRequest(l, status, latency, cfg.SlowRequestThreshold, fields)
+	}
+}
+
+func shouldSkipLogging(path, method string, skipPaths, skipMethods map[string]bool) bool {
+	if shouldSkipPath(path, skipPaths) {
+		return true
+	}
+
+	return skipMethods[method]
+}
+
+func ensureRequestID(c *gin.Context) string {
+	requestID := c.GetHeader(RequestIDHeader)
+	if requestID == "" {
+		requestID = uuid.New().String()
+	}
+
+	c.Header(RequestIDHeader, requestID)
+	c.Set("request_id", requestID)
+	return requestID
+}
+
+func recoverWithLog(c *gin.Context, l logger.Interface, requestID, method, path string) {
+	if err := recover(); err != nil {
+		l.Error("PANIC RECOVERED",
 			"request_id", requestID,
+			"error", fmt.Sprintf("%v", err),
 			"method", method,
 			"path", path,
-			"status", status,
-			"latency_ms", latency.Milliseconds(),
 			"ip", c.ClientIP(),
 			"user_agent", c.Request.UserAgent(),
-			"response_size", c.Writer.Size(),
-		}
+			"stack", string(debug.Stack()),
+		)
+		utils.ResponseInternalServerError(c, "Internal server error")
+		c.Abort()
+	}
+}
 
-		// Add content metadata (not body!)
-		if contentType := c.Request.Header.Get("Content-Type"); contentType != "" {
-			fields = append(fields, "content_type", contentType)
-		}
-		if c.Request.ContentLength > 0 {
-			fields = append(fields, "content_length", c.Request.ContentLength)
-		}
+func shouldLogRequest(status int, latency time.Duration, slowThreshold time.Duration) bool {
+	if status >= 400 {
+		return true
+	}
 
-		// Add gin errors if any
-		if len(c.Errors) > 0 {
-			fields = append(fields, "errors", c.Errors.String())
-		}
+	return latency > slowThreshold
+}
 
-		// Add user context if available
-		if userID, exists := c.Get("user_id"); exists {
-			fields = append(fields, "user_id", userID)
-		}
+func buildLogFields(c *gin.Context, requestID, method, path string, status int, latency time.Duration, slowThreshold time.Duration) []interface{} {
+	fields := []interface{}{
+		"request_id", requestID,
+		"method", method,
+		"path", path,
+		"status", status,
+		"latency_ms", latency.Milliseconds(),
+		"ip", c.ClientIP(),
+		"user_agent", c.Request.UserAgent(),
+		"response_size", c.Writer.Size(),
+	}
 
-		// Add slow request flag
-		if latency > cfg.SlowRequestThreshold {
-			fields = append(fields, "slow_request", true)
-		}
+	fields = appendContentMeta(fields, c)
+	fields = appendGinErrors(fields, c)
+	fields = appendUserContext(fields, c)
+	fields = appendSlowFlag(fields, latency, slowThreshold)
 
-		// Log based on status
-		switch {
-		case status >= 500:
-			l.Error("HTTP Request - Server Error", fields...)
-		case status >= 400:
-			l.Warn("HTTP Request - Client Error", fields...)
-		case latency > cfg.SlowRequestThreshold:
-			l.Warn("HTTP Request - Slow Request", fields...)
-		}
+	return fields
+}
+
+func appendContentMeta(fields []interface{}, c *gin.Context) []interface{} {
+	if contentType := c.Request.Header.Get("Content-Type"); contentType != "" {
+		fields = append(fields, "content_type", contentType)
+	}
+
+	if c.Request.ContentLength > 0 {
+		fields = append(fields, "content_length", c.Request.ContentLength)
+	}
+
+	return fields
+}
+
+func appendGinErrors(fields []interface{}, c *gin.Context) []interface{} {
+	if len(c.Errors) > 0 {
+		fields = append(fields, "errors", c.Errors.String())
+	}
+
+	return fields
+}
+
+func appendUserContext(fields []interface{}, c *gin.Context) []interface{} {
+	if userID, exists := c.Get("user_id"); exists {
+		fields = append(fields, "user_id", userID)
+	}
+
+	return fields
+}
+
+func appendSlowFlag(fields []interface{}, latency time.Duration, slowThreshold time.Duration) []interface{} {
+	if latency > slowThreshold {
+		fields = append(fields, "slow_request", true)
+	}
+
+	return fields
+}
+
+func logRequest(l logger.Interface, status int, latency time.Duration, slowThreshold time.Duration, fields []interface{}) {
+	switch {
+	case status >= 500:
+		l.Error("HTTP Request - Server Error", fields...)
+	case status >= 400:
+		l.Warn("HTTP Request - Client Error", fields...)
+	case latency > slowThreshold:
+		l.Warn("HTTP Request - Slow Request", fields...)
 	}
 }
 

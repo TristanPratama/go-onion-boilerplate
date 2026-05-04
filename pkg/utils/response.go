@@ -25,39 +25,6 @@ type Response struct {
 	Meta    *domain.MetaData `json:"meta,omitempty"`
 }
 
-// SuccessResponse for Swagger documentation
-// @Description Standard success response
-type SuccessResponse struct {
-	Status  int         `json:"status" example:"200"`
-	Message string      `json:"message" example:"success"`
-	Data    interface{} `json:"data,omitempty"`
-}
-
-// ErrorResponse for Swagger documentation
-// @Description Standard error response
-type ErrorResponse struct {
-	Status  int         `json:"status" example:"400"`
-	Message string      `json:"message" example:"Bad Request"`
-	Errors  interface{} `json:"errors,omitempty"`
-}
-
-// PaginationResponse for Swagger documentation
-// @Description Paginated list response
-type PaginationResponse struct {
-	Status  int              `json:"status" example:"200"`
-	Message string           `json:"message" example:"success"`
-	Data    interface{}      `json:"data,omitempty"`
-	Meta    *domain.MetaData `json:"meta,omitempty"`
-}
-
-// ValidationErrorResponse for Swagger documentation
-// @Description Validation error response
-type ValidationErrorResponse struct {
-	Status  int               `json:"status" example:"422"`
-	Message string            `json:"message" example:"validation_error"`
-	Errors  []ValidationError `json:"errors,omitempty"`
-}
-
 type ValidationError struct {
 	Field   string      `json:"field"`
 	Tag     string      `json:"tag"`
@@ -310,6 +277,14 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError {
 
 	errStr := err.Error()
 
+	// Handle invalid query string format
+	if errStr == "invalid_query_format" {
+		return &BindingError{
+			Type:    "query_syntax",
+			Message: "Invalid query format",
+		}
+	}
+
 	// Handle unknown field error
 	if strings.HasPrefix(errStr, "unknown_field_") {
 		field := strings.TrimPrefix(errStr, "unknown_field_")
@@ -372,6 +347,11 @@ func FormatBindingErrorSimple(err error, trans ut.Translator) map[string]string 
 
 	result := make(map[string]string)
 	errStr := err.Error()
+
+	if errStr == "invalid_query_format" {
+		result["error"] = "Invalid query format"
+		return result
+	}
 
 	// Handle unknown field error
 	if strings.HasPrefix(errStr, "unknown_field_") {

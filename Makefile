@@ -24,15 +24,14 @@ test:
 	go test -v ./...
 
 test-coverage:
-	go test -v -coverprofile=coverage.out ./...
+	go test -v -coverprofile=coverage.out -coverpkg=./... ./...
 	go tool cover -html=coverage.out -o coverage.html
 
 mock:
-	mockery --all --output=internal/mocks
+	go run github.com/vektra/mockery/v2@latest --all --recursive --exclude internal\\mocks --output ./internal/mocks
 
 swagger:
 	go run github.com/swaggo/swag/cmd/swag init -g ./internal/routes/routes.go
-
 
 swagger-clean:
 	rm -rf docs

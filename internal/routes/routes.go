@@ -95,22 +95,22 @@ func setupAuthRoutes(v1 *gin.RouterGroup, deps *container.Container) {
 }
 
 func setupUserRoutes(v1 *gin.RouterGroup, deps *container.Container) {
-	public := v1.Group("/user")
+	users := v1.Group("/user")
 
-	public.GET("/all", deps.HTTP.UserHandler.FindAll)
-	public.GET("", deps.HTTP.UserHandler.List)
-	public.POST("", deps.HTTP.UserHandler.Create)
-	public.GET("/:id", deps.HTTP.UserHandler.GetByID)
-	public.PUT("/:id", deps.HTTP.UserHandler.Update)
-	public.DELETE("/:id", deps.HTTP.UserHandler.Delete)
+	users.GET("/all", deps.HTTP.UserHandler.FindAll)
+	users.GET("", deps.HTTP.UserHandler.List)
+	users.POST("", deps.HTTP.UserHandler.Create)
+	users.GET("/:id", deps.HTTP.UserHandler.GetByID)
+	users.PUT("/:id", deps.HTTP.UserHandler.Update)
+	users.DELETE("/:id", deps.HTTP.UserHandler.Delete)
 }
 
 func setupTodoRoutes(v1 *gin.RouterGroup, deps *container.Container) {
-	protected := v1.Group("/todo")
+	todo := v1.Group("/todo")
 
-	protected.GET("", deps.HTTP.TodoHandler.List)
-	protected.GET("/:id", deps.HTTP.TodoHandler.GetByID)
-	protected.POST("", deps.HTTP.TodoHandler.Create)
-	protected.PUT("/:id", deps.HTTP.TodoHandler.Update)
-	protected.DELETE("/:id", deps.HTTP.TodoHandler.Delete)
+	todo.GET("", deps.HTTP.TodoHandler.List)
+	todo.GET("/:id", deps.HTTP.TodoHandler.GetByID)
+	todo.POST("", deps.HTTP.TodoHandler.Create)
+	todo.PUT("/:id", deps.HTTP.TodoHandler.Update)
+	todo.DELETE("/:id", deps.HTTP.TodoHandler.Delete)
 }

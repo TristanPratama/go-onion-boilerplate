@@ -11,6 +11,7 @@ var (
 	ErrConflict            = errors.New("conflict")
 	ErrMethodNotAllowed    = errors.New("method not allowed")
 	ErrInternalServerError = errors.New("internal server error")
+	ErrExpectedError       = errors.New("expected error")
 
 	// Specific errors
 	ErrRecordNotFound       = errors.New("record not found")

@@ -146,5 +146,40 @@ func TestAuthUC_SignIn(t *testing.T) {
 			},
 			WantErrContains: "invalid password",
 		},
+		{
+			Name: "find by email unexpected error",
+			Setup: func(d *authDeps) {
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), constant.ErrExpectedError).Once()
+			},
+			Exec: func(ctx context.Context, d *authDeps) error {
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				return err
+			},
+			WantErr: constant.ErrExpectedError,
+		},
+		{
+			Name: "generate token error",
+			Setup: func(d *authDeps) {
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return(mockUser, nil).Once()
+				d.hashSvc.On("ValidatePassword", mock.Anything, mockUser.Password, newReq().Password).Return(true).Once()
+				d.jwtSvc.On("GenerateToken", mock.Anything, mockUser.ID, mockUser.Email).Return("", constant.ErrExpectedError).Once()
+			},
+			Exec: func(ctx context.Context, d *authDeps) error {
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				return err
+			},
+			WantErr: constant.ErrExpectedError,
+		},
+		{
+			Name: "user not found",
+			Setup: func(d *authDeps) {
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), gorm.ErrRecordNotFound).Once()
+			},
+			Exec: func(ctx context.Context, d *authDeps) error {
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				return err
+			},
+			WantErrContains: "user not found",
+		},
 	}, newAuthDeps)
 }

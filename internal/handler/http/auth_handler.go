@@ -70,10 +70,12 @@ func (h *AuthHandler) SignIn(c *gin.Context) {
 		utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
 		return
 	}
+
 	token, err := h.AuthUC.SignIn(c.Request.Context(), &req)
 	if err != nil {
 		utils.ResponseBadRequest(c, "", err.Error())
 		return
 	}
+
 	utils.ResponseSuccess(c, map[string]string{"token": token})
 }

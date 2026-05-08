@@ -161,7 +161,7 @@ func (h *UserHandler) Update(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Param        id   path int true "User ID"
-// @Success      204  {object}  response.SuccessResponse
+// @Success      200  {object}  response.SuccessResponse
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
@@ -178,7 +178,7 @@ func (h *UserHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	utils.ResponseNoContent(c)
+	utils.ResponseSuccess(c, nil)
 }
 
 // GetByID godoc

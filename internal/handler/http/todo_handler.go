@@ -231,7 +231,7 @@ func (h *TodoHandler) Update(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Param        id   path int true "Todo ID"
-// @Success      204  {object}  response.SuccessResponse
+// @Success      200  {object}  response.SuccessResponse
 // @Failure      401  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      422  {object}  response.ValidationErrorResponse
@@ -266,5 +266,5 @@ func (h *TodoHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	utils.ResponseNoContent(c)
+	utils.ResponseSuccess(c, nil)
 }

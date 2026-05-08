@@ -61,9 +61,13 @@ func RunJSONHandler(t *testing.T, method string, path string, payload any, fn fu
 	fn(c)
 
 	var resp Response
-	err = json.Unmarshal(rec.Body.Bytes(), &resp)
-	require.NoError(t, err)
-	require.Equal(t, rec.Code, resp.Status)
+	if rec.Body.Len() > 0 {
+		err = json.Unmarshal(rec.Body.Bytes(), &resp)
+		require.NoError(t, err)
+		require.Equal(t, rec.Code, resp.Status)
+	} else {
+		resp.Status = rec.Code
+	}
 
 	return rec.Code, resp
 }

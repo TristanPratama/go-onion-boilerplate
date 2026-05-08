@@ -79,9 +79,9 @@
 				
 				<option value="file11">go-onion-boilerplate/internal/handler/http/csrf_handler.go (100.0%)</option>
 				
-				<option value="file12">go-onion-boilerplate/internal/handler/http/todo_handler.go (18.2%)</option>
+				<option value="file12">go-onion-boilerplate/internal/handler/http/todo_handler.go (99.0%)</option>
 				
-				<option value="file13">go-onion-boilerplate/internal/handler/http/user_handler.go (0.0%)</option>
+				<option value="file13">go-onion-boilerplate/internal/handler/http/user_handler.go (96.7%)</option>
 				
 				<option value="file14">go-onion-boilerplate/internal/handler/middleware/auth.go (0.0%)</option>
 				
@@ -111,11 +111,11 @@
 				
 				<option value="file27">go-onion-boilerplate/internal/mocks/TodoRepository.go (67.6%)</option>
 				
-				<option value="file28">go-onion-boilerplate/internal/mocks/TodoUsecase.go (24.2%)</option>
+				<option value="file28">go-onion-boilerplate/internal/mocks/TodoUsecase.go (75.8%)</option>
 				
 				<option value="file29">go-onion-boilerplate/internal/mocks/UserRepository.go (69.2%)</option>
 				
-				<option value="file30">go-onion-boilerplate/internal/mocks/UserUsecase.go (0.0%)</option>
+				<option value="file30">go-onion-boilerplate/internal/mocks/UserUsecase.go (75.3%)</option>
 				
 				<option value="file31">go-onion-boilerplate/internal/repository/gorm/todo_repo.go (100.0%)</option>
 				
@@ -151,15 +151,15 @@
 				
 				<option value="file47">go-onion-boilerplate/pkg/redis/redis.go (0.0%)</option>
 				
-				<option value="file48">go-onion-boilerplate/pkg/utils/binding.go (34.7%)</option>
+				<option value="file48">go-onion-boilerplate/pkg/utils/binding.go (58.2%)</option>
 				
 				<option value="file49">go-onion-boilerplate/pkg/utils/helper/helper.go (26.1%)</option>
 				
-				<option value="file50">go-onion-boilerplate/pkg/utils/helper/sanitize.go (42.1%)</option>
+				<option value="file50">go-onion-boilerplate/pkg/utils/helper/sanitize.go (47.4%)</option>
 				
-				<option value="file51">go-onion-boilerplate/pkg/utils/response.go (28.1%)</option>
+				<option value="file51">go-onion-boilerplate/pkg/utils/response.go (32.5%)</option>
 				
-				<option value="file52">go-onion-boilerplate/pkg/utils/test.go (50.5%)</option>
+				<option value="file52">go-onion-boilerplate/pkg/utils/test.go (51.3%)</option>
 				
 				<option value="file53">go-onion-boilerplate/pkg/utils/validate.go (72.2%)</option>
 				
@@ -1978,7 +1978,7 @@ type TodoHandler struct {
         Logger logger.Interface
 }
 
-func NewTodoHandler(todoUC domain.TodoUsecase, b *utils.Binder, l logger.Interface) *TodoHandler <span class="cov10" title="4">{
+func NewTodoHandler(todoUC domain.TodoUsecase, b *utils.Binder, l logger.Interface) *TodoHandler <span class="cov10" title="27">{
         return &amp;TodoHandler{
                 TodoUC: todoUC,
                 Binder: b,
@@ -2002,20 +2002,20 @@ func NewTodoHandler(todoUC domain.TodoUsecase, b *utils.Binder, l logger.Interfa
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/todo [get]
-func (h *TodoHandler) List(c *gin.Context) <span class="cov0" title="0">{
+func (h *TodoHandler) List(c *gin.Context) <span class="cov4" title="4">{
         userID, ok := helper.GetUserID(c)
-        if !ok </span><span class="cov0" title="0">{
+        if !ok </span><span class="cov1" title="1">{
                 utils.ResponseUnauthorized(c, "Unauthorized")
                 return
         }</span>
 
-        <span class="cov0" title="0">var query request.PaginationQuery
-        if err := h.Binder.BindQuery(c, &amp;query); err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="3">var query request.PaginationQuery
+        if err := h.Binder.BindQuery(c, &amp;query); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">result, err := h.TodoUC.FindByUserID(
+        <span class="cov2" title="2">result, err := h.TodoUC.FindByUserID(
                 c.Request.Context(),
                 int64(userID),
                 query.Page,
@@ -2024,12 +2024,12 @@ func (h *TodoHandler) List(c *gin.Context) <span class="cov0" title="0">{
                 query.Sort,
                 query.Order,
         )
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseInternalServerError(c, "Failed to get todos")
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponsePagination(c, result.Data, result.Meta)</span>
+        <span class="cov1" title="1">utils.ResponsePagination(c, result.Data, result.Meta)</span>
 }
 
 // GetByID godoc
@@ -2044,31 +2044,31 @@ func (h *TodoHandler) List(c *gin.Context) <span class="cov0" title="0">{
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Router       /api/v1/todo/{id} [get]
-func (h *TodoHandler) GetByID(c *gin.Context) <span class="cov0" title="0">{
+func (h *TodoHandler) GetByID(c *gin.Context) <span class="cov5" title="5">{
         userID, ok := helper.GetUserID(c)
-        if !ok </span><span class="cov0" title="0">{
+        if !ok </span><span class="cov1" title="1">{
                 utils.ResponseUnauthorized(c, "Unauthorized")
                 return
         }</span>
 
-        <span class="cov0" title="0">var reqUri request.TodoIDUri
-        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="4">var reqUri request.TodoIDUri
+        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">todo, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="3">todo, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
                 return
         }</span>
 
-        <span class="cov0" title="0">if todo.UserID != userID </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if todo.UserID != userID </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseSuccess(c, todo)</span>
+        <span class="cov1" title="1">utils.ResponseSuccess(c, todo)</span>
 }
 
 // Create godoc
@@ -2083,25 +2083,25 @@ func (h *TodoHandler) GetByID(c *gin.Context) <span class="cov0" title="0">{
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/todo [post]
-func (h *TodoHandler) Create(c *gin.Context) <span class="cov10" title="4">{
+func (h *TodoHandler) Create(c *gin.Context) <span class="cov4" title="4">{
         userID, ok := helper.GetUserID(c)
         if !ok </span><span class="cov1" title="1">{
                 utils.ResponseUnauthorized(c, "Unauthorized")
                 return
         }</span>
 
-        <span class="cov8" title="3">var req request.CreateTodoReq
+        <span class="cov4" title="3">var req request.CreateTodoReq
         if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov5" title="2">completed := req.Completed
-        if completed == nil </span><span class="cov5" title="2">{
+        <span class="cov2" title="2">completed := req.Completed
+        if completed == nil </span><span class="cov2" title="2">{
                 completed = helper.BoolPtr(false)
         }</span>
 
-        <span class="cov5" title="2">todo := &amp;domain.Todo{
+        <span class="cov2" title="2">todo := &amp;domain.Todo{
                 UserID:      userID,
                 Title:       req.Title,
                 Description: req.Description,
@@ -2132,57 +2132,57 @@ func (h *TodoHandler) Create(c *gin.Context) <span class="cov10" title="4">{
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/todo/{id} [put]
-func (h *TodoHandler) Update(c *gin.Context) <span class="cov0" title="0">{
+func (h *TodoHandler) Update(c *gin.Context) <span class="cov6" title="8">{
         userID, ok := helper.GetUserID(c)
-        if !ok </span><span class="cov0" title="0">{
+        if !ok </span><span class="cov1" title="1">{
                 utils.ResponseUnauthorized(c, "Unauthorized")
                 return
         }</span>
 
-        <span class="cov0" title="0">var reqUri request.TodoIDUri
-        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov0" title="0">{
+        <span class="cov6" title="7">var reqUri request.TodoIDUri
+        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">var req request.UpdateTodoReq
-        if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="6">var req request.UpdateTodoReq
+        if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">if req.Title == "" &amp;&amp; req.Description == "" &amp;&amp; req.Completed == nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="5">if req.Title == "" &amp;&amp; req.Description == "" &amp;&amp; req.Completed == nil </span><span class="cov1" title="1">{
                 utils.ResponseBadRequest(c, "No fields to update", nil)
                 return
         }</span>
 
-        <span class="cov0" title="0">existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="4">existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
                 return
         }</span>
-        <span class="cov0" title="0">if existing.UserID != userID </span><span class="cov0" title="0">{
+        <span class="cov4" title="3">if existing.UserID != userID </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
                 return
         }</span>
 
-        <span class="cov0" title="0">update := &amp;domain.Todo{ID: existing.ID}
-        if req.Title != "" </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">update := &amp;domain.Todo{ID: existing.ID}
+        if req.Title != "" </span><span class="cov2" title="2">{
                 update.Title = req.Title
         }</span>
-        <span class="cov0" title="0">if req.Description != "" </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if req.Description != "" </span><span class="cov2" title="2">{
                 update.Description = req.Description
         }</span>
-        <span class="cov0" title="0">if req.Completed != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if req.Completed != nil </span><span class="cov2" title="2">{
                 update.Completed = req.Completed
         }</span>
 
-        <span class="cov0" title="0">if err := h.TodoUC.Update(c.Request.Context(), update); err != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if err := h.TodoUC.Update(c.Request.Context(), update); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseInternalServerError(c, "Failed to update todo")
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseSuccess(c, nil)</span>
+        <span class="cov1" title="1">utils.ResponseSuccess(c, nil)</span>
 }
 
 // Delete godoc
@@ -2192,43 +2192,43 @@ func (h *TodoHandler) Update(c *gin.Context) <span class="cov0" title="0">{
 // @Accept       json
 // @Produce      json
 // @Param        id   path int true "Todo ID"
-// @Success      204  {object}  response.SuccessResponse
+// @Success      200  {object}  response.SuccessResponse
 // @Failure      401  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/todo/{id} [delete]
-func (h *TodoHandler) Delete(c *gin.Context) <span class="cov0" title="0">{
+func (h *TodoHandler) Delete(c *gin.Context) <span class="cov5" title="6">{
         userID, ok := helper.GetUserID(c)
-        if !ok </span><span class="cov0" title="0">{
+        if !ok </span><span class="cov1" title="1">{
                 utils.ResponseUnauthorized(c, "Unauthorized")
                 return
         }</span>
 
-        <span class="cov0" title="0">var reqUri request.TodoIDUri
-        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="5">var reqUri request.TodoIDUri
+        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="4">existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
                 return
         }</span>
 
-        <span class="cov0" title="0">if existing.UserID != userID </span><span class="cov0" title="0">{
+        <span class="cov4" title="3">if existing.UserID != userID </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
                 return
         }</span>
 
-        <span class="cov0" title="0">if err := h.TodoUC.Delete(c.Request.Context(), reqUri.ID); err != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if err := h.TodoUC.Delete(c.Request.Context(), reqUri.ID); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseInternalServerError(c, "Failed to delete todo")
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseNoContent(c)</span>
-}
+        <span class="cov1" title="1">utils.ResponseSuccess(c, nil)</span>
+</span>}
 </pre>
 		
 		<pre class="file" id="file13" style="display: none">package http
@@ -2249,7 +2249,7 @@ type UserHandler struct {
         Logger logger.Interface
 }
 
-func NewUserHandler(userUC domain.UserUsecase, b *utils.Binder, l logger.Interface) *UserHandler <span class="cov0" title="0">{
+func NewUserHandler(userUC domain.UserUsecase, b *utils.Binder, l logger.Interface) *UserHandler <span class="cov10" title="19">{
         return &amp;UserHandler{
                 UserUC: userUC,
                 Binder: b,
@@ -2273,14 +2273,14 @@ func NewUserHandler(userUC domain.UserUsecase, b *utils.Binder, l logger.Interfa
 // @Failure      422        {object}  response.ValidationErrorResponse
 // @Failure      500        {object}  response.ErrorResponse
 // @Router       /api/v1/user [get]
-func (h *UserHandler) List(c *gin.Context) <span class="cov0" title="0">{
+func (h *UserHandler) List(c *gin.Context) <span class="cov4" title="3">{
         var query request.PaginationQuery
-        if err := h.Binder.BindQuery(c, &amp;query); err != nil </span><span class="cov0" title="0">{
+        if err := h.Binder.BindQuery(c, &amp;query); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">result, err := h.UserUC.List(
+        <span class="cov3" title="2">result, err := h.UserUC.List(
                 c.Request.Context(),
                 query.Page,
                 query.Limit,
@@ -2288,12 +2288,12 @@ func (h *UserHandler) List(c *gin.Context) <span class="cov0" title="0">{
                 query.Sort,
                 query.Order,
         )
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseInternalServerError(c, "Failed to get users")
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponsePagination(c, result.Data, result.Meta)</span>
+        <span class="cov1" title="1">utils.ResponsePagination(c, result.Data, result.Meta)</span>
 
 }
 
@@ -2308,14 +2308,14 @@ func (h *UserHandler) List(c *gin.Context) <span class="cov0" title="0">{
 // @Failure      422        {object}  response.ValidationErrorResponse
 // @Failure      500        {object}  response.ErrorResponse
 // @Router       /api/v1/user/all [get]
-func (h *UserHandler) FindAll(c *gin.Context) <span class="cov0" title="0">{
+func (h *UserHandler) FindAll(c *gin.Context) <span class="cov3" title="2">{
         users, err := h.UserUC.FindAll(c.Request.Context())
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseInternalServerError(c, "Failed to get users")
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseSuccess(c, users)</span>
+        <span class="cov1" title="1">utils.ResponseSuccess(c, users)</span>
 }
 
 // Create godoc
@@ -2330,21 +2330,21 @@ func (h *UserHandler) FindAll(c *gin.Context) <span class="cov0" title="0">{
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/user [post]
-func (h *UserHandler) Create(c *gin.Context) <span class="cov0" title="0">{
+func (h *UserHandler) Create(c *gin.Context) <span class="cov4" title="3">{
         var req request.CreateUserReq
-        if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov0" title="0">{
+        if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">user := &amp;domain.User{Email: req.Email, Password: req.Password}
+        <span class="cov3" title="2">user := &amp;domain.User{Email: req.Email, Password: req.Password}
         created, err := h.UserUC.Create(c.Request.Context(), user)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseBadRequest(c, constant.MsgFailedToRetrieveData, err.Error())
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseCreated(c, created)</span>
+        <span class="cov1" title="1">utils.ResponseCreated(c, created)</span>
 }
 
 // Update godoc
@@ -2360,31 +2360,31 @@ func (h *UserHandler) Create(c *gin.Context) <span class="cov0" title="0">{
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/user/{id} [put]
-func (h *UserHandler) Update(c *gin.Context) <span class="cov0" title="0">{
+func (h *UserHandler) Update(c *gin.Context) <span class="cov5" title="5">{
         var reqUri request.UserIDUri
-        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov0" title="0">{
+        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">var req request.UpdateUserReq
-        if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="4">var req request.UpdateUserReq
+        if err := h.Binder.BindJSON(c, &amp;req); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">if req.Email == "" &amp;&amp; req.Password == "" </span><span class="cov0" title="0">{
+        <span class="cov4" title="3">if req.Email == "" &amp;&amp; req.Password == "" </span><span class="cov1" title="1">{
                 utils.ResponseBadRequest(c, "No fields to update", nil)
                 return
         }</span>
 
-        <span class="cov0" title="0">user := &amp;domain.User{ID: uint64(reqUri.ID), Email: req.Email, Password: req.Password}
-        if err := h.UserUC.Update(c.Request.Context(), user); err != nil </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">user := &amp;domain.User{ID: uint64(reqUri.ID), Email: req.Email, Password: req.Password}
+        if err := h.UserUC.Update(c.Request.Context(), user); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseInternalServerError(c, constant.MsgFailedToRetrieveData+" : "+err.Error())
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseSuccess(c, nil)</span>
+        <span class="cov1" title="1">utils.ResponseSuccess(c, nil)</span>
 }
 
 // Delete godoc
@@ -2394,25 +2394,25 @@ func (h *UserHandler) Update(c *gin.Context) <span class="cov0" title="0">{
 // @Accept       json
 // @Produce      json
 // @Param        id   path int true "User ID"
-// @Success      204  {object}  response.SuccessResponse
+// @Success      200  {object}  response.SuccessResponse
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Router       /api/v1/user/{id} [delete]
-func (h *UserHandler) Delete(c *gin.Context) <span class="cov0" title="0">{
+func (h *UserHandler) Delete(c *gin.Context) <span class="cov4" title="3">{
         var reqUri request.UserIDUri
-        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov0" title="0">{
+        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">if err := h.UserUC.Delete(c.Request.Context(), reqUri.ID); err != nil </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if err := h.UserUC.Delete(c.Request.Context(), reqUri.ID); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, err.Error())
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseNoContent(c)</span>
-}
+        <span class="cov1" title="1">utils.ResponseSuccess(c, nil)</span>
+</span></span>}
 
 // GetByID godoc
 // @Summary      Get user by ID
@@ -2425,20 +2425,20 @@ func (h *UserHandler) Delete(c *gin.Context) <span class="cov0" title="0">{
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
 // @Router       /api/v1/user/{id} [get]
-func (h *UserHandler) GetByID(c *gin.Context) <span class="cov0" title="0">{
+func (h *UserHandler) GetByID(c *gin.Context) <span class="cov4" title="3">{
         var reqUri request.UserIDUri
-        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov0" title="0">{
+        if err := h.Binder.BindUri(c, &amp;reqUri); err != nil </span><span class="cov1" title="1">{
                 utils.ResponseValidationError(c, h.Binder.FormatBindingError(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">user, err := h.UserUC.GetByID(c.Request.Context(), int64(reqUri.ID))
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">user, err := h.UserUC.GetByID(c.Request.Context(), int64(reqUri.ID))
+        if err != nil </span><span class="cov1" title="1">{
                 utils.ResponseNotFound(c, err.Error())
                 return
         }</span>
 
-        <span class="cov0" title="0">utils.ResponseSuccess(c, user)</span>
+        <span class="cov1" title="1">utils.ResponseSuccess(c, user)</span>
 }
 </pre>
 		
@@ -3314,13 +3314,13 @@ func (_m *Interface) Warn(message string, args ...interface{}) <span class="cov0
 func NewInterface(t interface {
         mock.TestingT
         Cleanup(func())
-}) *Interface <span class="cov10" title="11">{
+}) *Interface <span class="cov10" title="53">{
         mock := &amp;Interface{}
         mock.Mock.Test(t)
 
-        t.Cleanup(func() </span><span class="cov10" title="11">{ mock.AssertExpectations(t) }</span>)
+        t.Cleanup(func() </span><span class="cov10" title="53">{ mock.AssertExpectations(t) }</span>)
 
-        <span class="cov10" title="11">return mock</span>
+        <span class="cov10" title="53">return mock</span>
 }
 </pre>
 		
@@ -3771,129 +3771,129 @@ type TodoUsecase struct {
 }
 
 // Create provides a mock function with given fields: ctx, todo
-func (_m *TodoUsecase) Create(ctx context.Context, todo *domain.Todo) (*domain.Todo, error) <span class="cov5" title="2">{
+func (_m *TodoUsecase) Create(ctx context.Context, todo *domain.Todo) (*domain.Todo, error) <span class="cov2" title="2">{
         ret := _m.Called(ctx, todo)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for Create")</span>
         }
 
-        <span class="cov5" title="2">var r0 *domain.Todo
+        <span class="cov2" title="2">var r0 *domain.Todo
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context, *domain.Todo) (*domain.Todo, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx, todo)
         }</span>
-        <span class="cov5" title="2">if rf, ok := ret.Get(0).(func(context.Context, *domain.Todo) *domain.Todo); ok </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if rf, ok := ret.Get(0).(func(context.Context, *domain.Todo) *domain.Todo); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, todo)
-        }</span> else<span class="cov5" title="2"> {
+        }</span> else<span class="cov2" title="2"> {
                 if ret.Get(0) != nil </span><span class="cov1" title="1">{
                         r0 = ret.Get(0).(*domain.Todo)
                 }</span>
         }
 
-        <span class="cov5" title="2">if rf, ok := ret.Get(1).(func(context.Context, *domain.Todo) error); ok </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if rf, ok := ret.Get(1).(func(context.Context, *domain.Todo) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx, todo)
-        }</span> else<span class="cov5" title="2"> {
+        }</span> else<span class="cov2" title="2"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov5" title="2">return r0, r1</span>
+        <span class="cov2" title="2">return r0, r1</span>
 }
 
 // Delete provides a mock function with given fields: ctx, id
-func (_m *TodoUsecase) Delete(ctx context.Context, id int64) error <span class="cov0" title="0">{
+func (_m *TodoUsecase) Delete(ctx context.Context, id int64) error <span class="cov2" title="2">{
         ret := _m.Called(ctx, id)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for Delete")</span>
         }
 
-        <span class="cov0" title="0">var r0 error
+        <span class="cov2" title="2">var r0 error
         if rf, ok := ret.Get(0).(func(context.Context, int64) error); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, id)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov2" title="2"> {
                 r0 = ret.Error(0)
         }</span>
 
-        <span class="cov0" title="0">return r0</span>
+        <span class="cov2" title="2">return r0</span>
 }
 
 // FindByUserID provides a mock function with given fields: ctx, id, page, limit, keyword, sort, order
-func (_m *TodoUsecase) FindByUserID(ctx context.Context, id int64, page int, limit int, keyword string, sort string, order string) (*domain.PaginationResult, error) <span class="cov0" title="0">{
+func (_m *TodoUsecase) FindByUserID(ctx context.Context, id int64, page int, limit int, keyword string, sort string, order string) (*domain.PaginationResult, error) <span class="cov2" title="2">{
         ret := _m.Called(ctx, id, page, limit, keyword, sort, order)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for FindByUserID")</span>
         }
 
-        <span class="cov0" title="0">var r0 *domain.PaginationResult
+        <span class="cov2" title="2">var r0 *domain.PaginationResult
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context, int64, int, int, string, string, string) (*domain.PaginationResult, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx, id, page, limit, keyword, sort, order)
         }</span>
-        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, int64, int, int, string, string, string) *domain.PaginationResult); ok </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if rf, ok := ret.Get(0).(func(context.Context, int64, int, int, string, string, string) *domain.PaginationResult); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, id, page, limit, keyword, sort, order)
-        }</span> else<span class="cov0" title="0"> {
-                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov2" title="2"> {
+                if ret.Get(0) != nil </span><span class="cov1" title="1">{
                         r0 = ret.Get(0).(*domain.PaginationResult)
                 }</span>
         }
 
-        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, int64, int, int, string, string, string) error); ok </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">if rf, ok := ret.Get(1).(func(context.Context, int64, int, int, string, string, string) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx, id, page, limit, keyword, sort, order)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov2" title="2"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov0" title="0">return r0, r1</span>
+        <span class="cov2" title="2">return r0, r1</span>
 }
 
 // GetByID provides a mock function with given fields: ctx, id
-func (_m *TodoUsecase) GetByID(ctx context.Context, id int64) (*domain.Todo, error) <span class="cov0" title="0">{
+func (_m *TodoUsecase) GetByID(ctx context.Context, id int64) (*domain.Todo, error) <span class="cov7" title="11">{
         ret := _m.Called(ctx, id)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for GetByID")</span>
         }
 
-        <span class="cov0" title="0">var r0 *domain.Todo
+        <span class="cov7" title="11">var r0 *domain.Todo
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context, int64) (*domain.Todo, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx, id)
         }</span>
-        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, int64) *domain.Todo); ok </span><span class="cov0" title="0">{
+        <span class="cov7" title="11">if rf, ok := ret.Get(0).(func(context.Context, int64) *domain.Todo); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, id)
-        }</span> else<span class="cov0" title="0"> {
-                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov7" title="11"> {
+                if ret.Get(0) != nil </span><span class="cov6" title="8">{
                         r0 = ret.Get(0).(*domain.Todo)
                 }</span>
         }
 
-        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, int64) error); ok </span><span class="cov0" title="0">{
+        <span class="cov7" title="11">if rf, ok := ret.Get(1).(func(context.Context, int64) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx, id)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov7" title="11"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov0" title="0">return r0, r1</span>
+        <span class="cov7" title="11">return r0, r1</span>
 }
 
 // Update provides a mock function with given fields: ctx, todo
-func (_m *TodoUsecase) Update(ctx context.Context, todo *domain.Todo) error <span class="cov0" title="0">{
+func (_m *TodoUsecase) Update(ctx context.Context, todo *domain.Todo) error <span class="cov2" title="2">{
         ret := _m.Called(ctx, todo)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for Update")</span>
         }
 
-        <span class="cov0" title="0">var r0 error
+        <span class="cov2" title="2">var r0 error
         if rf, ok := ret.Get(0).(func(context.Context, *domain.Todo) error); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, todo)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov2" title="2"> {
                 r0 = ret.Error(0)
         }</span>
 
-        <span class="cov0" title="0">return r0</span>
+        <span class="cov2" title="2">return r0</span>
 }
 
 // NewTodoUsecase creates a new instance of TodoUsecase. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
@@ -3901,13 +3901,13 @@ func (_m *TodoUsecase) Update(ctx context.Context, todo *domain.Todo) error <spa
 func NewTodoUsecase(t interface {
         mock.TestingT
         Cleanup(func())
-}) *TodoUsecase <span class="cov10" title="4">{
+}) *TodoUsecase <span class="cov10" title="27">{
         mock := &amp;TodoUsecase{}
         mock.Mock.Test(t)
 
-        t.Cleanup(func() </span><span class="cov10" title="4">{ mock.AssertExpectations(t) }</span>)
+        t.Cleanup(func() </span><span class="cov10" title="27">{ mock.AssertExpectations(t) }</span>)
 
-        <span class="cov10" title="4">return mock</span>
+        <span class="cov10" title="27">return mock</span>
 }
 </pre>
 		
@@ -4163,159 +4163,159 @@ type UserUsecase struct {
 }
 
 // Create provides a mock function with given fields: ctx, user
-func (_m *UserUsecase) Create(ctx context.Context, user *domain.User) (*domain.User, error) <span class="cov0" title="0">{
+func (_m *UserUsecase) Create(ctx context.Context, user *domain.User) (*domain.User, error) <span class="cov3" title="2">{
         ret := _m.Called(ctx, user)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for Create")</span>
         }
 
-        <span class="cov0" title="0">var r0 *domain.User
+        <span class="cov3" title="2">var r0 *domain.User
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context, *domain.User) (*domain.User, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx, user)
         }</span>
-        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, *domain.User) *domain.User); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(0).(func(context.Context, *domain.User) *domain.User); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, user)
-        }</span> else<span class="cov0" title="0"> {
-                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov3" title="2"> {
+                if ret.Get(0) != nil </span><span class="cov1" title="1">{
                         r0 = ret.Get(0).(*domain.User)
                 }</span>
         }
 
-        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, *domain.User) error); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(1).(func(context.Context, *domain.User) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx, user)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov3" title="2"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov0" title="0">return r0, r1</span>
+        <span class="cov3" title="2">return r0, r1</span>
 }
 
 // Delete provides a mock function with given fields: ctx, id
-func (_m *UserUsecase) Delete(ctx context.Context, id int64) error <span class="cov0" title="0">{
+func (_m *UserUsecase) Delete(ctx context.Context, id int64) error <span class="cov3" title="2">{
         ret := _m.Called(ctx, id)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for Delete")</span>
         }
 
-        <span class="cov0" title="0">var r0 error
+        <span class="cov3" title="2">var r0 error
         if rf, ok := ret.Get(0).(func(context.Context, int64) error); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, id)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov3" title="2"> {
                 r0 = ret.Error(0)
         }</span>
 
-        <span class="cov0" title="0">return r0</span>
+        <span class="cov3" title="2">return r0</span>
 }
 
 // FindAll provides a mock function with given fields: ctx
-func (_m *UserUsecase) FindAll(ctx context.Context) ([]domain.User, error) <span class="cov0" title="0">{
+func (_m *UserUsecase) FindAll(ctx context.Context) ([]domain.User, error) <span class="cov3" title="2">{
         ret := _m.Called(ctx)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for FindAll")</span>
         }
 
-        <span class="cov0" title="0">var r0 []domain.User
+        <span class="cov3" title="2">var r0 []domain.User
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context) ([]domain.User, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx)
         }</span>
-        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context) []domain.User); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(0).(func(context.Context) []domain.User); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx)
-        }</span> else<span class="cov0" title="0"> {
-                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov3" title="2"> {
+                if ret.Get(0) != nil </span><span class="cov1" title="1">{
                         r0 = ret.Get(0).([]domain.User)
                 }</span>
         }
 
-        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context) error); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(1).(func(context.Context) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov3" title="2"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov0" title="0">return r0, r1</span>
+        <span class="cov3" title="2">return r0, r1</span>
 }
 
 // GetByID provides a mock function with given fields: ctx, id
-func (_m *UserUsecase) GetByID(ctx context.Context, id int64) (*domain.User, error) <span class="cov0" title="0">{
+func (_m *UserUsecase) GetByID(ctx context.Context, id int64) (*domain.User, error) <span class="cov3" title="2">{
         ret := _m.Called(ctx, id)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for GetByID")</span>
         }
 
-        <span class="cov0" title="0">var r0 *domain.User
+        <span class="cov3" title="2">var r0 *domain.User
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context, int64) (*domain.User, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx, id)
         }</span>
-        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, int64) *domain.User); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(0).(func(context.Context, int64) *domain.User); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, id)
-        }</span> else<span class="cov0" title="0"> {
-                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov3" title="2"> {
+                if ret.Get(0) != nil </span><span class="cov1" title="1">{
                         r0 = ret.Get(0).(*domain.User)
                 }</span>
         }
 
-        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, int64) error); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(1).(func(context.Context, int64) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx, id)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov3" title="2"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov0" title="0">return r0, r1</span>
+        <span class="cov3" title="2">return r0, r1</span>
 }
 
 // List provides a mock function with given fields: ctx, page, limit, keyword, sort, order
-func (_m *UserUsecase) List(ctx context.Context, page int, limit int, keyword string, sort string, order string) (*domain.PaginationResult, error) <span class="cov0" title="0">{
+func (_m *UserUsecase) List(ctx context.Context, page int, limit int, keyword string, sort string, order string) (*domain.PaginationResult, error) <span class="cov3" title="2">{
         ret := _m.Called(ctx, page, limit, keyword, sort, order)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for List")</span>
         }
 
-        <span class="cov0" title="0">var r0 *domain.PaginationResult
+        <span class="cov3" title="2">var r0 *domain.PaginationResult
         var r1 error
         if rf, ok := ret.Get(0).(func(context.Context, int, int, string, string, string) (*domain.PaginationResult, error)); ok </span><span class="cov0" title="0">{
                 return rf(ctx, page, limit, keyword, sort, order)
         }</span>
-        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, int, int, string, string, string) *domain.PaginationResult); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(0).(func(context.Context, int, int, string, string, string) *domain.PaginationResult); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, page, limit, keyword, sort, order)
-        }</span> else<span class="cov0" title="0"> {
-                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov3" title="2"> {
+                if ret.Get(0) != nil </span><span class="cov1" title="1">{
                         r0 = ret.Get(0).(*domain.PaginationResult)
                 }</span>
         }
 
-        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, int, int, string, string, string) error); ok </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if rf, ok := ret.Get(1).(func(context.Context, int, int, string, string, string) error); ok </span><span class="cov0" title="0">{
                 r1 = rf(ctx, page, limit, keyword, sort, order)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov3" title="2"> {
                 r1 = ret.Error(1)
         }</span>
 
-        <span class="cov0" title="0">return r0, r1</span>
+        <span class="cov3" title="2">return r0, r1</span>
 }
 
 // Update provides a mock function with given fields: ctx, user
-func (_m *UserUsecase) Update(ctx context.Context, user *domain.User) error <span class="cov0" title="0">{
+func (_m *UserUsecase) Update(ctx context.Context, user *domain.User) error <span class="cov3" title="2">{
         ret := _m.Called(ctx, user)
 
         if len(ret) == 0 </span><span class="cov0" title="0">{
                 panic("no return value specified for Update")</span>
         }
 
-        <span class="cov0" title="0">var r0 error
+        <span class="cov3" title="2">var r0 error
         if rf, ok := ret.Get(0).(func(context.Context, *domain.User) error); ok </span><span class="cov0" title="0">{
                 r0 = rf(ctx, user)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov3" title="2"> {
                 r0 = ret.Error(0)
         }</span>
 
-        <span class="cov0" title="0">return r0</span>
+        <span class="cov3" title="2">return r0</span>
 }
 
 // NewUserUsecase creates a new instance of UserUsecase. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
@@ -4323,13 +4323,13 @@ func (_m *UserUsecase) Update(ctx context.Context, user *domain.User) error <spa
 func NewUserUsecase(t interface {
         mock.TestingT
         Cleanup(func())
-}) *UserUsecase <span class="cov0" title="0">{
+}) *UserUsecase <span class="cov10" title="19">{
         mock := &amp;UserUsecase{}
         mock.Mock.Test(t)
 
-        t.Cleanup(func() </span><span class="cov0" title="0">{ mock.AssertExpectations(t) }</span>)
+        t.Cleanup(func() </span><span class="cov10" title="19">{ mock.AssertExpectations(t) }</span>)
 
-        <span class="cov0" title="0">return mock</span>
+        <span class="cov10" title="19">return mock</span>
 }
 </pre>
 		
@@ -5634,14 +5634,14 @@ type Binder struct {
         translator ut.Translator
 }
 
-func NewBinder(v *Validator) *Binder <span class="cov8" title="11">{
+func NewBinder(v *Validator) *Binder <span class="cov10" title="53">{
         return &amp;Binder{
                 validator:  v.Validate,
                 translator: v.Translator,
         }
 }</span>
 
-func (b *Binder) FormatBindingError(err error) *BindingError <span class="cov4" title="3">{
+func (b *Binder) FormatBindingError(err error) *BindingError <span class="cov6" title="14">{
         return FormatBindingError(err, b.translator)
 }</span>
 
@@ -5649,53 +5649,53 @@ func (b *Binder) FormatBindingErrorSimple(err error) map[string]string <span cla
         return FormatBindingErrorSimple(err, b.translator)
 }</span>
 
-func GetAllowedFields(obj interface{}, tagKey string) map[string]bool <span class="cov8" title="10">{
+func GetAllowedFields(obj interface{}, tagKey string) map[string]bool <span class="cov8" title="29">{
         t := reflect.TypeOf(obj)
-        if t.Kind() == reflect.Ptr </span><span class="cov8" title="10">{
+        if t.Kind() == reflect.Ptr </span><span class="cov8" title="29">{
                 t = t.Elem()
         }</span>
 
-        <span class="cov8" title="10">cacheKey := fmt.Sprintf("%s:%s", t.String(), tagKey)
-        if val, ok := tagCache.Load(cacheKey); ok </span><span class="cov6" title="7">{
+        <span class="cov8" title="29">cacheKey := fmt.Sprintf("%s:%s", t.String(), tagKey)
+        if val, ok := tagCache.Load(cacheKey); ok </span><span class="cov8" title="22">{
                 return val.(map[string]bool)
         }</span>
 
-        <span class="cov4" title="3">allowed := make(map[string]bool)
-        for i := 0; i &lt; t.NumField(); i++ </span><span class="cov6" title="7">{
+        <span class="cov5" title="7">allowed := make(map[string]bool)
+        for i := 0; i &lt; t.NumField(); i++ </span><span class="cov7" title="19">{
                 tag := t.Field(i).Tag.Get(tagKey)
-                if tag != "" </span><span class="cov6" title="7">{
+                if tag != "" </span><span class="cov7" title="19">{
                         cleanTag := strings.Split(tag, ",")[0]
                         allowed[cleanTag] = true
                 }</span>
         }
-        <span class="cov4" title="3">tagCache.Store(cacheKey, allowed)
+        <span class="cov5" title="7">tagCache.Store(cacheKey, allowed)
         return allowed</span>
 }
 
-func StrictBodyBinding(c *gin.Context, obj interface{}) error <span class="cov8" title="10">{
+func StrictBodyBinding(c *gin.Context, obj interface{}) error <span class="cov8" title="23">{
         allowed := GetAllowedFields(obj, "json")
         body, err := c.GetRawData()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov8" title="10">c.Request.Body = io.NopCloser(bytes.NewBuffer(body))
+        <span class="cov8" title="23">c.Request.Body = io.NopCloser(bytes.NewBuffer(body))
 
         var data map[string]interface{}
         if err := json.Unmarshal(body, &amp;data); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov8" title="10">for key := range data </span><span class="cov10" title="19">{
+        <span class="cov8" title="23">for key := range data </span><span class="cov9" title="45">{
                 if !allowed[key] </span><span class="cov0" title="0">{
                         return errors.New("unknown_field_" + key)
                 }</span>
         }
 
-        <span class="cov8" title="10">return nil</span>
+        <span class="cov8" title="23">return nil</span>
 }
 
-func StrictQueryBinding(c *gin.Context, obj interface{}) error <span class="cov0" title="0">{
+func StrictQueryBinding(c *gin.Context, obj interface{}) error <span class="cov5" title="6">{
         allowed := GetAllowedFields(obj, "form")
 
         rawQuery := c.Request.URL.RawQuery
@@ -5703,18 +5703,18 @@ func StrictQueryBinding(c *gin.Context, obj interface{}) error <span class="cov0
                 return nil
         }</span>
 
-        <span class="cov0" title="0">parsedQuery, err := url.ParseQuery(rawQuery)
+        <span class="cov5" title="6">parsedQuery, err := url.ParseQuery(rawQuery)
         if err != nil </span><span class="cov0" title="0">{
                 return errors.New("invalid_query_format")
         }</span>
 
-        <span class="cov0" title="0">for key := range parsedQuery </span><span class="cov0" title="0">{
+        <span class="cov5" title="6">for key := range parsedQuery </span><span class="cov7" title="17">{
                 if !allowed[key] </span><span class="cov0" title="0">{
                         return errors.New("unknown_field_" + key)
                 }</span>
         }
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov5" title="6">return nil</span>
 }
 
 func StrictFormBinding(c *gin.Context, obj interface{}) error <span class="cov0" title="0">{
@@ -5751,50 +5751,50 @@ func validateAllowedKeys[T any](values map[string]T, allowed map[string]bool) er
         <span class="cov0" title="0">return nil</span>
 }
 
-func (b *Binder) BindQuery(c *gin.Context, obj interface{}) error <span class="cov0" title="0">{
+func (b *Binder) BindQuery(c *gin.Context, obj interface{}) error <span class="cov5" title="6">{
         if err := StrictQueryBinding(c, obj); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">if err := c.ShouldBindQuery(obj); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="6">if err := c.ShouldBindQuery(obj); err != nil </span><span class="cov2" title="2">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">val := reflect.ValueOf(obj)
+        <span class="cov4" title="4">val := reflect.ValueOf(obj)
         if val.Kind() != reflect.Ptr || val.Elem().Kind() != reflect.Struct </span><span class="cov0" title="0">{
                 return errors.New("binding_target_must_be_struct_pointer")
         }</span>
 
-        <span class="cov0" title="0">helper.RecursiveSanitize(val.Elem())
+        <span class="cov4" title="4">helper.RecursiveSanitize(val.Elem())
 
         if err := b.validator.Struct(obj); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov4" title="4">return nil</span>
 }
 
-func (b *Binder) BindJSON(c *gin.Context, obj interface{}) error <span class="cov8" title="10">{
+func (b *Binder) BindJSON(c *gin.Context, obj interface{}) error <span class="cov8" title="23">{
         if err := StrictBodyBinding(c, obj); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov8" title="10">if err := c.ShouldBindJSON(obj); err != nil </span><span class="cov3" title="2">{
+        <span class="cov8" title="23">if err := c.ShouldBindJSON(obj); err != nil </span><span class="cov4" title="4">{
                 return err
         }</span>
 
-        <span class="cov7" title="8">val := reflect.ValueOf(obj)
+        <span class="cov7" title="19">val := reflect.ValueOf(obj)
         if val.Kind() != reflect.Ptr || val.Elem().Kind() != reflect.Struct </span><span class="cov0" title="0">{
                 return errors.New("binding_target_must_be_struct_pointer")
         }</span>
 
-        <span class="cov7" title="8">helper.RecursiveSanitize(val.Elem())
+        <span class="cov7" title="19">helper.RecursiveSanitize(val.Elem())
 
-        if err := b.validator.Struct(obj); err != nil </span><span class="cov1" title="1">{
+        if err := b.validator.Struct(obj); err != nil </span><span class="cov2" title="2">{
                 return err
         }</span>
 
-        <span class="cov6" title="7">return nil</span>
+        <span class="cov7" title="17">return nil</span>
 }
 
 func (b *Binder) BindForm(c *gin.Context, obj interface{}) error <span class="cov0" title="0">{
@@ -5820,23 +5820,23 @@ func (b *Binder) BindForm(c *gin.Context, obj interface{}) error <span class="co
         <span class="cov0" title="0">return nil</span>
 }
 
-func (b *Binder) BindUri(c *gin.Context, obj interface{}) error <span class="cov0" title="0">{
-        if err := c.ShouldBindUri(obj); err != nil </span><span class="cov0" title="0">{
+func (b *Binder) BindUri(c *gin.Context, obj interface{}) error <span class="cov8" title="27">{
+        if err := c.ShouldBindUri(obj); err != nil </span><span class="cov5" title="6">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">val := reflect.ValueOf(obj)
+        <span class="cov7" title="21">val := reflect.ValueOf(obj)
         if val.Kind() != reflect.Ptr || val.Elem().Kind() != reflect.Struct </span><span class="cov0" title="0">{
                 return errors.New("binding_target_must_be_struct_pointer")
         }</span>
 
-        <span class="cov0" title="0">helper.RecursiveSanitize(val.Elem())
+        <span class="cov7" title="21">helper.RecursiveSanitize(val.Elem())
 
         if err := b.validator.Struct(obj); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov7" title="21">return nil</span>
 }
 </pre>
 		
@@ -5864,18 +5864,18 @@ func ToLowerMap(slice []string) map[string]bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return m</span>
 }
 
-func BoolPtr(v bool) *bool <span class="cov5" title="2">{
+func BoolPtr(v bool) *bool <span class="cov2" title="2">{
         return &amp;v
 }</span>
 
 // Helps retrieve user ID from context
-func GetUserID(c *gin.Context) (uint64, bool) <span class="cov10" title="4">{
+func GetUserID(c *gin.Context) (uint64, bool) <span class="cov10" title="27">{
         userID, exists := c.Get("user_id")
-        if !exists </span><span class="cov1" title="1">{
+        if !exists </span><span class="cov5" title="5">{
                 return 0, false
         }</span>
 
-        <span class="cov8" title="3">id, ok := userID.(uint64)
+        <span class="cov9" title="22">id, ok := userID.(uint64)
         return id, ok</span>
 }
 
@@ -5909,26 +5909,26 @@ import (
         "github.com/microcosm-cc/bluemonday"
 )
 
-func SanitizeString(text string) string <span class="cov8" title="16">{
+func SanitizeString(text string) string <span class="cov8" title="50">{
         p := bluemonday.UGCPolicy()
 
         return p.Sanitize(text)
 }</span>
 
-func RecursiveSanitize(v reflect.Value) <span class="cov10" title="27">{
+func RecursiveSanitize(v reflect.Value) <span class="cov10" title="134">{
         if !v.CanSet() </span><span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov10" title="27">switch v.Kind() </span>{
-        case reflect.String:<span class="cov8" title="16">
+        <span class="cov10" title="134">switch v.Kind() </span>{
+        case reflect.String:<span class="cov8" title="50">
                 v.SetString(SanitizeString(v.String()))</span>
-        case reflect.Struct:<span class="cov6" title="8">
-                for i := 0; i &lt; v.NumField(); i++ </span><span class="cov9" title="19">{
+        case reflect.Struct:<span class="cov7" title="44">
+                for i := 0; i &lt; v.NumField(); i++ </span><span class="cov9" title="86">{
                         RecursiveSanitize(v.Field(i))
                 }</span>
-        case reflect.Ptr:<span class="cov4" title="3">
-                if !v.IsNil() </span><span class="cov0" title="0">{
+        case reflect.Ptr:<span class="cov4" title="7">
+                if !v.IsNil() </span><span class="cov3" title="4">{
                         RecursiveSanitize(v.Elem())
                 }</span>
         case reflect.Slice, reflect.Array:<span class="cov0" title="0">
@@ -5991,14 +5991,14 @@ type BindingError struct {
 }
 
 // getDefaultMessage returns default error message based on status code
-func getDefaultMessage(message string, defaultErr error) string <span class="cov6" title="5">{
-        if message == "" </span><span class="cov4" title="3">{
+func getDefaultMessage(message string, defaultErr error) string <span class="cov8" title="26">{
+        if message == "" </span><span class="cov3" title="3">{
                 return defaultErr.Error()
         }</span>
-        <span class="cov3" title="2">return message</span>
+        <span class="cov8" title="23">return message</span>
 }
 
-func sendResponse(c *gin.Context, statusCode int, message string, data interface{}, errors interface{}, meta *domain.MetaData) <span class="cov10" title="12">{
+func sendResponse(c *gin.Context, statusCode int, message string, data interface{}, errors interface{}, meta *domain.MetaData) <span class="cov10" title="54">{
         response := Response{
                 Status:  statusCode,
                 Message: message,
@@ -6011,7 +6011,7 @@ func sendResponse(c *gin.Context, statusCode int, message string, data interface
 }</span>
 
 // Success Responses
-func ResponseSuccess(c *gin.Context, data interface{}) <span class="cov3" title="2">{
+func ResponseSuccess(c *gin.Context, data interface{}) <span class="cov5" title="9">{
         sendResponse(c, http.StatusOK, "success", data, nil, nil)
 }</span>
 
@@ -6019,7 +6019,7 @@ func ResponseSuccessWithMessage(c *gin.Context, message string, data interface{}
         sendResponse(c, http.StatusOK, message, data, nil, nil)
 }</span>
 
-func ResponseCreated(c *gin.Context, data interface{}) <span class="cov3" title="2">{
+func ResponseCreated(c *gin.Context, data interface{}) <span class="cov3" title="3">{
         sendResponse(c, http.StatusCreated, "created", data, nil, nil)
 }</span>
 
@@ -6031,17 +6031,17 @@ func ResponseNoContent(c *gin.Context) <span class="cov0" title="0">{
         c.Status(http.StatusNoContent)
 }</span>
 
-func ResponsePagination(c *gin.Context, data interface{}, meta *domain.MetaData) <span class="cov0" title="0">{
+func ResponsePagination(c *gin.Context, data interface{}, meta *domain.MetaData) <span class="cov2" title="2">{
         sendResponse(c, http.StatusOK, "success", data, nil, meta)
 }</span>
 
 // Error Responses
-func ResponseBadRequest(c *gin.Context, message string, errors interface{}) <span class="cov4" title="3">{
+func ResponseBadRequest(c *gin.Context, message string, errors interface{}) <span class="cov5" title="6">{
         message = getDefaultMessage(message, constant.ErrBadRequest)
         sendResponse(c, http.StatusBadRequest, message, nil, errors, nil)
 }</span>
 
-func ResponseUnauthorized(c *gin.Context, message string) <span class="cov1" title="1">{
+func ResponseUnauthorized(c *gin.Context, message string) <span class="cov4" title="5">{
         message = getDefaultMessage(message, constant.ErrUnauthorized)
         sendResponse(c, http.StatusUnauthorized, message, nil, nil, nil)
         c.Abort()
@@ -6053,7 +6053,7 @@ func ResponseForbidden(c *gin.Context, message string) <span class="cov0" title=
         c.Abort()
 }</span>
 
-func ResponseNotFound(c *gin.Context, message string) <span class="cov0" title="0">{
+func ResponseNotFound(c *gin.Context, message string) <span class="cov5" title="8">{
         message = getDefaultMessage(message, constant.ErrNotFound)
         sendResponse(c, http.StatusNotFound, message, nil, nil, nil)
 }</span>
@@ -6063,11 +6063,11 @@ func ResponseConflict(c *gin.Context, message string, errors interface{}) <span 
         sendResponse(c, http.StatusConflict, message, nil, errors, nil)
 }</span>
 
-func ResponseValidationError(c *gin.Context, errors interface{}) <span class="cov4" title="3">{
+func ResponseValidationError(c *gin.Context, errors interface{}) <span class="cov6" title="14">{
         sendResponse(c, http.StatusUnprocessableEntity, "validation_error", nil, errors, nil)
 }</span>
 
-func ResponseInternalServerError(c *gin.Context, message string) <span class="cov1" title="1">{
+func ResponseInternalServerError(c *gin.Context, message string) <span class="cov5" title="7">{
         message = getDefaultMessage(message, constant.ErrInternalServerError)
         sendResponse(c, http.StatusInternalServerError, message, nil, nil, nil)
 }</span>
@@ -6156,12 +6156,12 @@ func ResponseFileInline(c *gin.Context, fileBytes *bytes.Buffer, fileName string
 // Validation Error Formatters
 
 // FormatValidationError mengkonversi validator error menjadi format yang user-friendly
-func FormatValidationError(err error, trans ut.Translator) []ValidationError <span class="cov4" title="3">{
+func FormatValidationError(err error, trans ut.Translator) []ValidationError <span class="cov4" title="4">{
         if err == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov4" title="3">var ve validator.ValidationErrors
+        <span class="cov4" title="4">var ve validator.ValidationErrors
         if !errors.As(err, &amp;ve) </span><span class="cov0" title="0">{
                 // Handle unknown field error
                 if strings.HasPrefix(err.Error(), "unknown_field_") </span><span class="cov0" title="0">{
@@ -6185,8 +6185,8 @@ func FormatValidationError(err error, trans ut.Translator) []ValidationError <sp
                 }</span>
         }
 
-        <span class="cov4" title="3">result := make([]ValidationError, len(ve))
-        for i, fe := range ve </span><span class="cov4" title="3">{
+        <span class="cov4" title="4">result := make([]ValidationError, len(ve))
+        for i, fe := range ve </span><span class="cov4" title="5">{
                 result[i] = ValidationError{
                         Field:   fe.Field(),
                         Tag:     fe.Tag(),
@@ -6194,7 +6194,7 @@ func FormatValidationError(err error, trans ut.Translator) []ValidationError <sp
                         Message: fe.Translate(trans),
                 }
         }</span>
-        <span class="cov4" title="3">return result</span>
+        <span class="cov4" title="4">return result</span>
 }
 
 func FormatValidationErrorSimple(err error, trans ut.Translator) map[string]string <span class="cov0" title="0">{
@@ -6221,12 +6221,12 @@ func FormatValidationErrorSimple(err error, trans ut.Translator) map[string]stri
         <span class="cov0" title="0">return result</span>
 }
 
-func FormatBindingError(err error, trans ut.Translator) *BindingError <span class="cov4" title="3">{
+func FormatBindingError(err error, trans ut.Translator) *BindingError <span class="cov6" title="14">{
         if err == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov4" title="3">errStr := err.Error()
+        <span class="cov6" title="14">errStr := err.Error()
 
         // Handle invalid query string format
         if errStr == "invalid_query_format" </span><span class="cov0" title="0">{
@@ -6237,7 +6237,7 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError <span clas
         }</span>
 
         // Handle unknown field error
-        <span class="cov4" title="3">if strings.HasPrefix(errStr, "unknown_field_") </span><span class="cov0" title="0">{
+        <span class="cov6" title="14">if strings.HasPrefix(errStr, "unknown_field_") </span><span class="cov0" title="0">{
                 field := strings.TrimPrefix(errStr, "unknown_field_")
                 return &amp;BindingError{
                         Type:    "unknown_field",
@@ -6247,7 +6247,7 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError <span clas
         }</span>
 
         // Handle strict binding errors
-        <span class="cov4" title="3">if strings.Contains(errStr, "unknown fields") </span><span class="cov0" title="0">{
+        <span class="cov6" title="14">if strings.Contains(errStr, "unknown fields") </span><span class="cov0" title="0">{
                 return &amp;BindingError{
                         Type:    "extra_fields",
                         Message: "Request contains unknown or extra fields",
@@ -6256,7 +6256,7 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError <span clas
         }</span>
 
         // Handle JSON syntax errors
-        <span class="cov4" title="3">if strings.Contains(errStr, "invalid character") || strings.Contains(errStr, "unexpected end of JSON") </span><span class="cov0" title="0">{
+        <span class="cov6" title="14">if strings.Contains(errStr, "invalid character") || strings.Contains(errStr, "unexpected end of JSON") </span><span class="cov0" title="0">{
                 return &amp;BindingError{
                         Type:    "json_syntax",
                         Message: "Invalid JSON format in request body",
@@ -6265,7 +6265,7 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError <span clas
         }</span>
 
         // Handle type mismatch errors
-        <span class="cov4" title="3">if strings.Contains(errStr, "cannot unmarshal") </span><span class="cov0" title="0">{
+        <span class="cov6" title="14">if strings.Contains(errStr, "cannot unmarshal") </span><span class="cov2" title="2">{
                 return &amp;BindingError{
                         Type:    "type_mismatch",
                         Message: "Data type mismatch in request",
@@ -6274,8 +6274,8 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError <span clas
         }</span>
 
         // Handle validation errors
-        <span class="cov4" title="3">var ve validator.ValidationErrors
-        if errors.As(err, &amp;ve) </span><span class="cov4" title="3">{
+        <span class="cov6" title="12">var ve validator.ValidationErrors
+        if errors.As(err, &amp;ve) </span><span class="cov4" title="4">{
                 return &amp;BindingError{
                         Type:    "validation",
                         Message: "Validation failed",
@@ -6284,7 +6284,7 @@ func FormatBindingError(err error, trans ut.Translator) *BindingError <span clas
         }</span>
 
         // Default error
-        <span class="cov0" title="0">return &amp;BindingError{
+        <span class="cov5" title="8">return &amp;BindingError{
                 Type:    "binding_error",
                 Message: "Failed to bind request data",
                 Details: errStr,
@@ -6341,6 +6341,7 @@ import (
         "bytes"
         "context"
         "encoding/json"
+        "fmt"
         "net/http/httptest"
         "sync"
         "testing"
@@ -6355,16 +6356,17 @@ import (
 
 var ginTestModeOnce sync.Once
 
-func ensureGinTestMode() <span class="cov5" title="11">{
-        ginTestModeOnce.Do(func() </span><span class="cov1" title="1">{
-                gin.SetMode(gin.TestMode)
+func ensureGinTestMode() {</span>
+        ginTestModeOnce.Do(func() </span>{
+                </span>gin.SetMode(gin.TestMode)
         }</span>)
 }
 
 // RunJSONHandler runs a Gin handler with a JSON body and returns HTTP status and decoded utils.Response.
-// Pass an optional context map when the handler needs values set on gin.Context.
+// Optional params map (1st vararg) sets URL route parameters.
+// Optional context map (2nd vararg) sets context values.
 // It also ensures Gin runs in test mode (gin.TestMode) once per test process.
-func RunJSONHandler(t *testing.T, method string, path string, payload any, fn func(*gin.Context), ctxValues ...map[string]any) (int, Response) {
+func RunJSONHandler(t *testing.T, method string, path string, payload any, fn func(*gin.Context), optParams ...map[string]any) (int, Response) {
         t.Helper()
         ensureGinTestMode()
 
@@ -6378,122 +6380,135 @@ func RunJSONHandler(t *testing.T, method string, path string, payload any, fn fu
         req.Header.Set("Content-Type", "application/json")
         c.Request = req
 
-        if len(ctxValues) &gt; 0 &amp;&amp; ctxValues[0] != nil {
-                for key, value := range ctxValues[0] {
+        // Set URL route parameters (1st optional map)
+        if len(optParams) &gt; 0 &amp;&amp; optParams[0] != nil {
+                c.Params = make(gin.Params, 0, len(optParams[0]))
+                for key, value := range optParams[0] {
+                        c.Params = append(c.Params, gin.Param{Key: key, Value: fmt.Sprint(value)})
+        </span></span></span>        }</span>
+        }
+
+        // Set context values (2nd optional map)
+        if len(optParams) &gt; 1 &amp;&amp; optParams[1] != nil {
+                for key, value := range optParams[1] {
                         c.Set(key, value)
                 }
         }
 
         fn(c)
-</span></span></span></span>
-        var resp Response
-        err = json.Unmarshal(rec.Body.Bytes(), &amp;resp)
-        require.NoError(t, err)
-        require.Equal(t, rec.Code, resp.Status)
 
-        return rec.Code, resp</span>
+        var resp Response
+        if rec.Body.Len() &gt; 0 {
+                err = json.Unmarshal(rec.Body.Bytes(), &amp;resp)
+                require.NoError(t</span></span></span></span></span>, err)
+                require.Equal(t, rec.Code, resp.Status)
+        }</span></span> else<span class="cov0" title="0"> {
+                resp.Status = rec.Code
+        }</span>
+</span>
+        <span class="cov8" title="53">return rec.Code, resp</span>
 }
 
 // SetupTestDB sets up a mock database for testing and returns the gorm DB instance, sqlmock, and a cleanup function.
-func SetupTestDB(t *testing.T) (*gorm.DB, sqlmock.Sqlmock, func()) {
+func SetupTestDB(t *testing.T) (*gorm.DB, sqlmock.Sqlmock, func()) <span class="cov7" title="46">{
         db, mock, err := sqlmock.New()
         require.NoError(t, err)
 
         gormDB, err := gorm.Open(postgres.New(postgres.Config{
                 Conn:       db,
-</span>                DriverName: "postgres",
+                DriverName: "postgres",
         }), &amp;gorm.Config{
                 Logger: logger.Default.LogMode(logger.Silent),
         })
         require.NoError(t, err)
 
-        cleanup := func() </span></span></span><span class="cov8" title="46">{
+        cleanup := func() </span><span class="cov7" title="46">{
                 db.Close()
         }</span>
 
-        <span class="cov8" title="46">return gormDB, mock, cleanup</span>
+        <span class="cov7" title="46">return gormDB, mock, cleanup</span>
 }
 
-// TestStepCase is a flexible, modular test case structure.
+</span>// TestStepCase is a flexible, modular test case structure.
 // It supports separating Arrange/Mock (Setup), Act (Exec), and Assert (via Assert or WantErr/WantErrContains).
-type TestStepCase[D any] struct {
+ty</span>pe TestStepCase[D any] struct {
         Name            string
-        Setup           func(d D)
-        Exec            func(ctx context.Context, d D) error
+        <span class="cov0" title="0">Setup           func(d D)
+        Exec            fu</span><span class="cov0" title="0">nc(ctx context.Context, d D) error
         Assert          func(t *testing.T, err error)
-        AssertWithDeps  func(t *testing.T, d D, err error)
+        A</span>ssertWithDeps  func(t *testing.T, d D, err error)
         WantErr         error
-        WantErrContains string
-}
+        <span class="cov0" title="0">WantErrContains string
+</span>}
 
-// TestUsecaseStepCase is kept for backward compatibility.
+</span>// TestUsecaseStepCase is kept for backward compatibility.
 // Prefer using TestStepCase directly.
-type TestUsecaseStepCase[D any] = TestStepCa</span><span class="cov0" title="0">se[D]
+type TestUsecaseStepCase[D any] = TestStepCase[D]
 
-// TestRepoStepCase is an alias to reuse the same runner for repository tests.
-ty</span>pe TestRepoStepCase[D any] = TestStepCase[D]
+// TestRepoStepCase</span><span class="cov0" title="0"> is an alias to reuse the same runner for repository tests.
+type TestRepoStepCase[D any] = TestStepCase[D]
 
-f<span class="cov0" title="0">unc assertStepCaseErr(t *testing.T, err error, wantErr error, wantErrContains string) {
+</span>f<span class="cov0" title="0">unc assertStepCaseErr(t *testing.T, err error, wantErr error, wantErrContains string) {
         t.Helper()
-</span>        if wantErr == nil &amp;&amp; wantErrContains == "" </span>{
-                </span>require.NoError(t, err)
-                return
+        if wantErr == nil &amp;&amp; wantErrContains == "" {
+                require.NoError(t, err)
+</span></span>                return
         }</span>
-</span>
-        r</span>equire.Error(t, err)
-        if wantErr != nil </span><span class="cov8" title="55">{
+
+</span>        <span class="cov8" title="58">require.Error(t, err)
+        if wantErr != nil </span>{</span>
                 require.ErrorIs(t, err, wantErr)
         }</span>
 
-        if wantErrContains</span> != "" </span>{
+</span>        <span class="cov8" title="58">if wantErrContains != "" </span><span class="cov2" title="3">{
                 require.Contains(t, err.Error(), wantErrContains)
         }</span></span>
-}<span class="cov0" title="0">
+}
 
-func runStepCase[D any](t *testing.T, c TestStepCase[D], deps D) {
+func runStepCase[D any](t *testing.T, c TestStepCase[D], deps D) <span class="cov10" title="141">{
         t.Helper()
-</span>        if c.Setup != nil </span>{
+        if c.Setup != nil </span>{
                 c.Setup(deps)
-        }</span></span>
-        <span class="cov10" title="99">require.NotNil(t, c.Exec)
+        }
+</span></span>        require.NotNil(t, c.Exec)
 
-        err := c.Exec(context.Background(), deps)
-        if c.AssertWithDeps != nil </span></span>{
-                </span>c.AssertWithDeps(t, deps, err)
+</span>        err := c.Exec(context.Background(), deps)
+        if c.AssertWithDeps != nil </span>{
+                c</span>.AssertWithDeps(t, deps, err)
                 return
         }</span>
-</span>
+
         <span class="cov9" title="85">if c.Assert != nil </span><span class="cov0" title="0">{
                 c.Assert(t, err)
                 return
         }</span>
-
-        assertStepCaseErr(t, err, c.WantErr, c.WantErrContains)
+</span>
+        <span class="cov9" title="85">assertStepCaseErr(t, err, c.WantErr, c.WantErrContains)</span>
 }
-</span></span>
-// RunStepCases runs modular table-</span><span class="cov0" title="0">driven tests.
-func RunStepCases[D any](t *testing.T, cases []TestStepCase[D], newDeps func(t *testing.T) D) {
-        t.Helper()
-        re</span>quire.NotNil(t, newDeps)
 
-        for _, c := range cases </span><span class="cov10" title="99">{
+// RunStepCases runs modular table-driven tests.
+func RunStepCases[D any](t *testing.T, cases []TestStepCase[D], newDeps func(t *testing.T) D) {
+        </span>t.Helper()
+        require.NotNil(t, newDeps)
+
+        for _, c := range cases </span><span class="cov10" title="141">{
                 c := c
-                t.Run(c.Name, func(t *testing.T) </span><span class="cov10" title="99">{
+                t.Run(c.Name, func(t *testing.T) </span><span class="cov10" title="141">{
                         t.Parallel()
                         runStepCase(t, c, newDeps(t))
                 }</span>)
-        </span>}
+        }
 }
 
 // RunUsecaseStepCases runs modular table-driven usecase tests.
 // Kept for compatibility; delegates to RunStepCases.
-func RunUsecaseStepCases[D any](t *testing.T, cases []TestUsecaseStepCase[D], newDeps func(t *testing.T) D) {
-        </span>RunStepCases(t, cases, newDeps)
+func RunUsecaseStepCases[D any](t *testing.T, cases []TestUsecaseStepCase[D], newDeps func(t *testing.T) D) <span class="cov5" title="13">{
+        RunStepCases(t, cases, newDeps)
 }</span>
 
 // RunRepoStepCases runs modular table-driven repository tests.
 // It is the same as RunStepCases, but provided for readability.
-func RunRepoStepCases[D any](t *testing.T, cases []TestRepoStepCase[D], newDeps func(t *testing.T) D) <span class="cov6" title="14">{
+func RunRepoStepCases[D any](t *testing.T, cases []TestRepoStepCase[D], newDeps func(t *testing.T) D) <span class="cov5" title="14">{
         RunStepCases(t, cases, newDeps)
 }</span>
 </pre>
@@ -6515,7 +6530,7 @@ type Validator struct {
         Translator ut.Translator
 }
 
-func NewValidator() *Validator <span class="cov8" title="11">{
+func NewValidator() *Validator <span class="cov9" title="53">{
         en := en.New()
         uni := ut.New(en, en)
         trans, _ := uni.GetTranslator("en")
@@ -6523,28 +6538,28 @@ func NewValidator() *Validator <span class="cov8" title="11">{
         val := validator.New()
 
         // register custom json tag name func
-        val.RegisterTagNameFunc(func(fld reflect.StructField) string </span><span class="cov10" title="19">{
+        val.RegisterTagNameFunc(func(fld reflect.StructField) string </span><span class="cov10" title="86">{
                 name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
                 if name == "-" </span><span class="cov0" title="0">{
                         return ""
                 }</span>
-                <span class="cov10" title="19">return name</span>
+                <span class="cov10" title="86">return name</span>
         })
 
-        <span class="cov8" title="11">_ = en_translations.RegisterDefaultTranslations(val, trans)
+        <span class="cov9" title="53">_ = en_translations.RegisterDefaultTranslations(val, trans)
 
         // register custom validations
         _ = val.RegisterValidation("password_secure", validatePasswordSecure)
 
         // register translation for custom validation
-        _ = val.RegisterTranslation("password_secure", trans, func(ut ut.Translator) error </span><span class="cov8" title="11">{
+        _ = val.RegisterTranslation("password_secure", trans, func(ut ut.Translator) error </span><span class="cov9" title="53">{
                 return ut.Add("password_secure", "{0} must contain at least one uppercase, one lowercase, and one number", true)
         }</span>, func(ut ut.Translator, fe validator.FieldError) string <span class="cov0" title="0">{
                 t, _ := ut.T("password_secure", fe.Field())
                 return t
         }</span>)
 
-        <span class="cov8" title="11">return &amp;Validator{
+        <span class="cov9" title="53">return &amp;Validator{
                 Validate:   val,
                 Translator: trans,
         }</span>

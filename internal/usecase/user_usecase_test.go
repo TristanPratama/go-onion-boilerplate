@@ -2,6 +2,8 @@ package usecase_test
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/mocks"
 	"go-onion-boilerplate/internal/usecase"
@@ -45,7 +47,7 @@ func TestUserUsecase_Create(t *testing.T) {
 				d.userRepo.On("Create", mock.Anything, mock.MatchedBy(func(u *domain.User) bool {
 					return u != nil && u.Email == newReq().Email && u.Password == "hashedPassword"
 				})).Return(&domain.User{ID: 1, Email: newReq().Email, Password: "hashedPassword"}, nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(nil).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -85,7 +87,7 @@ func TestUserUsecase_Create(t *testing.T) {
 				d.userRepo.On("Create", mock.Anything, mock.MatchedBy(func(u *domain.User) bool {
 					return u != nil && u.Email == newReq().Email && u.Password == "hashedPassword"
 				})).Return(&domain.User{ID: 1, Email: newReq().Email, Password: "hashedPassword"}, nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(constant.ErrExpectedError).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -121,7 +123,7 @@ func TestUserUsecase_Update(t *testing.T) {
 				d.userRepo.On("Update", mock.Anything, mock.MatchedBy(func(u *domain.User) bool {
 					return u != nil && u.ID == newReq().ID && u.Email == newReq().Email && u.Password == "hashedPassword"
 				})).Return(nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(nil).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -134,7 +136,7 @@ func TestUserUsecase_Update(t *testing.T) {
 				d.userRepo.On("Update", mock.Anything, mock.MatchedBy(func(u *domain.User) bool {
 					return u != nil && u.ID == newReqNoPassword().ID && u.Email == newReqNoPassword().Email
 				})).Return(nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(nil).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -158,7 +160,7 @@ func TestUserUsecase_Update(t *testing.T) {
 			Setup: func(d *userDeps) {
 				d.crypto.On("CreatePasswordHash", mock.Anything, newReq().Password).Return("hashedPassword", nil).Once()
 				d.userRepo.On("Update", mock.Anything, mock.Anything).Return(nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(constant.ErrExpectedError).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -186,7 +188,9 @@ func TestUserUseCase_GetByID(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {
+				d.cache.On("Get", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return("", constant.ErrExpectedError).Once()
 				d.userRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.User{ID: 1, Email: "test@example.com"}, nil).Once()
+				d.cache.On("Set", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1), mock.AnythingOfType("string"), 10*time.Minute).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -197,6 +201,7 @@ func TestUserUseCase_GetByID(t *testing.T) {
 		{
 			Name: "repo error",
 			Setup: func(d *userDeps) {
+				d.cache.On("Get", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return("", constant.ErrExpectedError).Once()
 				d.userRepo.On("FindByID", mock.Anything, int64(1)).Return(nil, constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
@@ -206,6 +211,34 @@ func TestUserUseCase_GetByID(t *testing.T) {
 			},
 			WantErr: constant.ErrExpectedError,
 		},
+		{
+			Name: "cache hit",
+			Setup: func(d *userDeps) {
+				user := &domain.User{ID: 1, Email: "test@example.com"}
+				data, _ := json.Marshal(user)
+				d.cache.On("Get", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(string(data), nil).Once()
+			},
+			Exec: func(ctx context.Context, d *userDeps) error {
+				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
+				_, err := uc.GetByID(ctx, 1)
+				return err
+			},
+			WantErr: nil,
+		},
+		{
+			Name: "cache set error",
+			Setup: func(d *userDeps) {
+				d.cache.On("Get", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return("", constant.ErrExpectedError).Once()
+				d.userRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.User{ID: 1, Email: "test@example.com"}, nil).Once()
+				d.cache.On("Set", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1), mock.AnythingOfType("string"), 10*time.Minute).Return(constant.ErrExpectedError).Once()
+			},
+			Exec: func(ctx context.Context, d *userDeps) error {
+				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
+				_, err := uc.GetByID(ctx, 1)
+				return err
+			},
+			WantErr: nil,
+		},
 	}, newUserDeps)
 }
 
@@ -213,22 +246,9 @@ func TestUserUseCase_FindAll(t *testing.T) {
 	t.Parallel()
 	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
 		{
-			Name: "success (cache hit)",
+			Name: "success",
 			Setup: func(d *userDeps) {
-				d.cache.On("Get", mock.Anything, constant.Users).Return(`[{"id":1,"email":"test@example.com"}]`, nil).Once()
-			},
-			Exec: func(ctx context.Context, d *userDeps) error {
-				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
-				_, err := uc.FindAll(ctx)
-				return err
-			},
-		},
-		{
-			Name: "success (cache miss)",
-			Setup: func(d *userDeps) {
-				d.cache.On("Get", mock.Anything, constant.Users).Return("", constant.ErrExpectedError).Once()
 				d.userRepo.On("FindAll", mock.Anything).Return([]domain.User{{ID: 1, Email: "test@example.com"}}, nil).Once()
-				d.cache.On("Set", mock.Anything, constant.Users, mock.AnythingOfType("string"), 10*time.Minute).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -239,7 +259,6 @@ func TestUserUseCase_FindAll(t *testing.T) {
 		{
 			Name: "repo error",
 			Setup: func(d *userDeps) {
-				d.cache.On("Get", mock.Anything, constant.Users).Return("", constant.ErrExpectedError).Once()
 				d.userRepo.On("FindAll", mock.Anything).Return(nil, constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
@@ -304,7 +323,7 @@ func TestUserUsecase_Delete(t *testing.T) {
 			Setup: func(d *userDeps) {
 				d.userRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.User{ID: 1, Email: "test@example.com"}, nil).Once()
 				d.userRepo.On("Delete", mock.Anything, int64(1)).Return(nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(nil).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)
@@ -339,7 +358,7 @@ func TestUserUsecase_Delete(t *testing.T) {
 			Setup: func(d *userDeps) {
 				d.userRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.User{ID: 1, Email: "test@example.com"}, nil).Once()
 				d.userRepo.On("Delete", mock.Anything, int64(1)).Return(nil).Once()
-				d.cache.On("Delete", mock.Anything, constant.Users).Return(constant.ErrExpectedError).Once()
+				d.cache.On("Delete", mock.Anything, fmt.Sprintf(constant.CacheUserKey, 1)).Return(constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *userDeps) error {
 				uc := usecase.NewUserUsecase(d.userRepo, d.cache, d.crypto)

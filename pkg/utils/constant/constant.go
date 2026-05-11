@@ -1,9 +1,8 @@
 package constant
 
 const (
-	Users              = "users"
-	CacheUserKeyPrefix = "user:"
-	CacheTodoKeyPrefix = "todo:"
+	CacheUserKey = "user:%d"
+	CacheTodoKey = "todo:%d"
 )
 
 const (

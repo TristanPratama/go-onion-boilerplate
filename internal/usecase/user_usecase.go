@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/repository/redis"
 	"go-onion-boilerplate/pkg/crypto"
@@ -39,7 +40,7 @@ func (uc *userUsecase) Create(ctx context.Context, user *domain.User) (*domain.U
 	}
 
 	// Invalidate users cache
-	if err = uc.cache.Delete(ctx, constant.Users); err != nil {
+	if err = uc.cache.Delete(ctx, fmt.Sprintf(constant.CacheUserKey, user.ID)); err != nil {
 		return nil, err
 	}
 
@@ -60,7 +61,7 @@ func (uc *userUsecase) Update(ctx context.Context, user *domain.User) error {
 	}
 
 	// Invalidate users cache
-	if err := uc.cache.Delete(ctx, constant.Users); err != nil {
+	if err := uc.cache.Delete(ctx, fmt.Sprintf(constant.CacheUserKey, user.ID)); err != nil {
 		return err
 	}
 
@@ -68,30 +69,29 @@ func (uc *userUsecase) Update(ctx context.Context, user *domain.User) error {
 }
 
 func (uc *userUsecase) GetByID(ctx context.Context, id int64) (*domain.User, error) {
-	return uc.userRepo.FindByID(ctx, id)
-}
-
-func (uc *userUsecase) FindAll(ctx context.Context) ([]domain.User, error) {
 	// Try cache first
-	if cached, err := uc.cache.Get(ctx, constant.Users); err == nil {
-		var users []domain.User
-		if json.Unmarshal([]byte(cached), &users) == nil {
-			return users, nil
+	if cached, err := uc.cache.Get(ctx, fmt.Sprintf(constant.CacheUserKey, id)); err == nil {
+		var user domain.User
+		if json.Unmarshal([]byte(cached), &user) == nil {
+			return &user, nil
 		}
 	}
 
-	// Cache miss, get from database
-	users, err := uc.userRepo.FindAll(ctx)
+	user, err := uc.userRepo.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
 	// Cache the result
-	if data, err := json.Marshal(users); err == nil {
-		_ = uc.cache.Set(ctx, constant.Users, string(data), 10*time.Minute)
+	if data, err := json.Marshal(user); err == nil {
+		_ = uc.cache.Set(ctx, fmt.Sprintf(constant.CacheUserKey, id), string(data), 10*time.Minute)
 	}
 
-	return users, nil
+	return user, nil
+}
+
+func (uc *userUsecase) FindAll(ctx context.Context) ([]domain.User, error) {
+	return uc.userRepo.FindAll(ctx)
 }
 
 func (uc *userUsecase) List(ctx context.Context, page int, limit int, keyword, sort, order string) (*domain.PaginationResult, error) {
@@ -116,7 +116,7 @@ func (uc *userUsecase) Delete(ctx context.Context, id int64) error {
 	}
 
 	// Invalidate users cache
-	if err := uc.cache.Delete(ctx, constant.Users); err != nil {
+	if err := uc.cache.Delete(ctx, fmt.Sprintf(constant.CacheUserKey, id)); err != nil {
 		return err
 	}
 

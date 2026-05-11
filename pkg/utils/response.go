@@ -48,6 +48,11 @@ func getDefaultMessage(message string, defaultErr error) string {
 }
 
 func sendResponse(c *gin.Context, statusCode int, message string, data interface{}, errors interface{}, meta *domain.MetaData) {
+	if statusCode >= 400 {
+		message = sanitizeClientErrorString(message)
+		errors = sanitizeClientErrors(errors)
+	}
+
 	response := Response{
 		Status:  statusCode,
 		Message: message,
@@ -57,6 +62,66 @@ func sendResponse(c *gin.Context, statusCode int, message string, data interface
 	}
 
 	c.JSON(statusCode, response)
+}
+
+func sanitizeClientErrors(v interface{}) interface{} {
+	switch t := v.(type) {
+	case nil:
+		return nil
+	case error:
+		return sanitizeClientErrorString(t.Error())
+	case string:
+		return sanitizeClientErrorString(t)
+	case []string:
+		out := make([]string, len(t))
+		for i := range t {
+			out[i] = sanitizeClientErrorString(t[i])
+		}
+		return out
+	case []interface{}:
+		out := make([]interface{}, len(t))
+		for i := range t {
+			out[i] = sanitizeClientErrors(t[i])
+		}
+		return out
+	case map[string]string:
+		out := make(map[string]string, len(t))
+		for k, val := range t {
+			out[k] = sanitizeClientErrorString(val)
+		}
+		return out
+	case map[string]interface{}:
+		out := make(map[string]interface{}, len(t))
+		for k, val := range t {
+			out[k] = sanitizeClientErrors(val)
+		}
+		return out
+	default:
+		return v
+	}
+}
+
+func sanitizeClientErrorString(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return s
+	}
+
+	lower := strings.ToLower(s)
+
+	if strings.Contains(lower, "failed to connect to") ||
+		strings.Contains(lower, "dial tcp") ||
+		strings.Contains(lower, "connectex") ||
+		strings.Contains(lower, "connection refused") ||
+		strings.Contains(lower, "no such host") ||
+		strings.Contains(lower, "server closed the connection") ||
+		strings.Contains(lower, "i/o timeout") ||
+		strings.Contains(lower, "sql: database is closed") ||
+		strings.Contains(lower, "password authentication failed") {
+		return "database unavailable"
+	}
+
+	return s
 }
 
 // Success Responses

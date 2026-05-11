@@ -18,12 +18,20 @@ func Run(cfg *config.Config) {
 	if err != nil {
 		panic(fmt.Sprintf("Failed to initialize container: %v", err))
 	}
+	defer func() {
+		if closeErr := container.Infra.Close(); closeErr != nil {
+			container.Infra.Logger.Error(fmt.Errorf("app - Run - infra.Close: %w", closeErr))
+		}
+	}()
+
+	container.Infra.Logger.Info("app - Run - container initialized")
 
 	// Setup routes
 	router := routes.SetupRoutes(container)
 
 	// Setup HTTP server
 	httpServer := httpserver.New(router, httpserver.Port(cfg.HTTP.Port))
+	container.Infra.Logger.Info(fmt.Sprintf("app - Run - HTTP server starting on port %s", cfg.HTTP.Port))
 
 	// Waiting signal
 	interrupt := make(chan os.Signal, 1)

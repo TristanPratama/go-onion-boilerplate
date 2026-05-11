@@ -15,7 +15,7 @@ func CSRFMiddleware(cfg config.HTTP) gin.HandlerFunc {
 		gorillaCSRF := csrf.Protect(
 			[]byte(cfg.CSRFSecret),
 			csrf.Path("/"),
-			csrf.MaxAge(60), // 1 minute
+			csrf.MaxAge(60), // 1 hour
 			csrf.HttpOnly(false),
 			csrf.SameSite(csrf.SameSiteLaxMode),
 			csrf.Secure(cfg.CSRFSecure),

@@ -26,14 +26,14 @@ func newInfraContainer(cfg *config.Config) (*InfraContainer, error) {
 	pgsql, err := postgres.New(cfg.Postgres, postgres.MaxPoolSize(cfg.Postgres.PoolMax))
 	if err != nil {
 		log.Fatal(fmt.Errorf("app - Run - Infra - postgres.New: %w", err))
+		return nil, err
 	}
-	defer pgsql.Close()
 
 	redisClient, err := redisCache.NewCache(cfg.Redis)
 	if err != nil {
 		log.Fatal(fmt.Errorf("app - Run - Infra - cache.NewCache: %w", err))
+		return nil, err
 	}
-	defer redisClient.Close()
 
 	return &InfraContainer{
 		Config: cfg,
@@ -41,4 +41,28 @@ func newInfraContainer(cfg *config.Config) (*InfraContainer, error) {
 		DB:     pgsql.DB,
 		Redis:  redisClient,
 	}, nil
+}
+
+func (i *InfraContainer) Close() error {
+	var closeErr error
+
+	if i.DB != nil {
+		if sqlDB, err := i.DB.DB(); err == nil {
+			if err := sqlDB.Close(); err != nil {
+				closeErr = fmt.Errorf("postgres close: %w", err)
+			}
+		}
+	}
+
+	if i.Redis != nil {
+		if err := i.Redis.Close(); err != nil {
+			if closeErr != nil {
+				closeErr = fmt.Errorf("%v; redis close: %w", closeErr, err)
+			} else {
+				closeErr = fmt.Errorf("redis close: %w", err)
+			}
+		}
+	}
+
+	return closeErr
 }

@@ -6,13 +6,13 @@ endif
 DATABASE_URL := postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable
 
 migration-create:
-	migrate create -ext sql -dir internal/migration -seq $(name)
+	go run -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest create -ext sql -dir internal/database/migration -seq $(name)
 
 migration-up:
-	migrate -path internal/migration -database "$(DATABASE_URL)" up
+	go run -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest -path internal/database/migration -database "$(DATABASE_URL)" up
 
 migration-down:
-	migrate -path internal/migration -database "$(DATABASE_URL)" down
+	go run -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest -path internal/database/migration -database "$(DATABASE_URL)" down
 	
 run:
 	go run ./cmd/app/main.go
@@ -31,7 +31,7 @@ mock:
 	go run github.com/vektra/mockery/v2@latest --all --recursive --exclude internal\\mocks --output ./internal/mocks
 
 swagger:
-	go run github.com/swaggo/swag/cmd/swag init -g ./internal/routes/routes.go
+	go run github.com/swaggo/swag/cmd/swag@latest init -g ./internal/routes/routes.go
 
 swagger-clean:
 	rm -rf docs

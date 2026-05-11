@@ -39,6 +39,7 @@ func NewUserHandler(userUC domain.UserUsecase, b *utils.Binder, l logger.Interfa
 // @Failure      400	{object}  response.ErrorResponse
 // @Failure      422	{object}  response.ValidationErrorResponse
 // @Failure      500	{object}  response.ErrorResponse
+// @Security     JwtToken
 // @Router       /api/v1/user [get]
 func (h *UserHandler) List(c *gin.Context) {
 	var query request.PaginationQuery
@@ -74,6 +75,7 @@ func (h *UserHandler) List(c *gin.Context) {
 // @Failure      400	{object}  response.ErrorResponse
 // @Failure      422	{object}  response.ValidationErrorResponse
 // @Failure      500	{object}  response.ErrorResponse
+// @Security     JwtToken
 // @Router       /api/v1/user/all [get]
 func (h *UserHandler) FindAll(c *gin.Context) {
 	users, err := h.UserUC.FindAll(c.Request.Context())
@@ -96,6 +98,8 @@ func (h *UserHandler) FindAll(c *gin.Context) {
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
+// @Security     JwtToken
+// @Security     CsrfToken
 // @Router       /api/v1/user [post]
 func (h *UserHandler) Create(c *gin.Context) {
 	var req request.CreateUserReq
@@ -126,6 +130,8 @@ func (h *UserHandler) Create(c *gin.Context) {
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
+// @Security     JwtToken
+// @Security     CsrfToken
 // @Router       /api/v1/user/{id} [put]
 func (h *UserHandler) Update(c *gin.Context) {
 	var reqUri request.UserIDUri
@@ -165,6 +171,8 @@ func (h *UserHandler) Update(c *gin.Context) {
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
+// @Security     JwtToken
+// @Security     CsrfToken
 // @Router       /api/v1/user/{id} [delete]
 func (h *UserHandler) Delete(c *gin.Context) {
 	var reqUri request.UserIDUri
@@ -191,6 +199,7 @@ func (h *UserHandler) Delete(c *gin.Context) {
 // @Success      200  {object}  response.SuccessResponse{data=domain.User}
 // @Failure      400  {object}  response.ErrorResponse
 // @Failure      404  {object}  response.ErrorResponse
+// @Security     JwtToken
 // @Router       /api/v1/user/{id} [get]
 func (h *UserHandler) GetByID(c *gin.Context) {
 	var reqUri request.UserIDUri

@@ -2,9 +2,12 @@
 package postgres
 
 import (
+	"context"
 	"fmt"
 	"go-onion-boilerplate/config"
 	"log"
+	"net/url"
+	"strings"
 	"time"
 
 	"gorm.io/driver/postgres"
@@ -36,9 +39,20 @@ func New(cfg config.Postgres, opts ...OptionDB) (*Postgres, error) {
 		opt(pgDB)
 	}
 
-	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
-		cfg.Host, cfg.Port, cfg.User, cfg.Password, cfg.Name,
-	)
+	pgURL := &url.URL{
+		Scheme:   "postgres",
+		Host:     fmt.Sprintf("%s:%s", cfg.Host, cfg.Port),
+		Path:     "/" + cfg.Name,
+		RawQuery: url.Values{"sslmode": []string{"disable"}}.Encode(),
+	}
+
+	if strings.TrimSpace(cfg.Password) != "" {
+		pgURL.User = url.UserPassword(cfg.User, cfg.Password)
+	} else {
+		pgURL.User = url.User(cfg.User)
+	}
+
+	dsn := pgURL.String()
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
@@ -70,6 +84,12 @@ func New(cfg config.Postgres, opts ...OptionDB) (*Postgres, error) {
 
 	if err != nil {
 		return nil, fmt.Errorf("postgres - New - connAttempts == 0: %w", err)
+	}
+
+	var dbName, schema, searchPath string
+	if err := pgDB.DB.WithContext(context.Background()).
+		Raw("select current_database(), current_schema(), current_setting('search_path')").Row().Scan(&dbName, &schema, &searchPath); err == nil {
+		log.Printf("PostgreSQL connected: database=%s schema=%s search_path=%s", dbName, schema, searchPath)
 	}
 
 	return pgDB, nil

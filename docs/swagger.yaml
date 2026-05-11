@@ -330,6 +330,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
       summary: Get list of todos
       tags:
       - todos
@@ -368,6 +370,9 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
+      - CsrfToken: []
       summary: Create todo
       tags:
       - todos
@@ -385,8 +390,8 @@ paths:
       produces:
       - application/json
       responses:
-        "204":
-          description: No Content
+        "200":
+          description: OK
           schema:
             $ref: '#/definitions/response.SuccessResponse'
         "401":
@@ -405,6 +410,9 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
+      - CsrfToken: []
       summary: Delete todo
       tags:
       - todos
@@ -442,6 +450,12 @@ paths:
           description: Unprocessable Entity
           schema:
             $ref: '#/definitions/response.ValidationErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
       summary: Get todo by ID
       tags:
       - todos
@@ -488,6 +502,9 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
+      - CsrfToken: []
       summary: Update todo
       tags:
       - todos
@@ -547,6 +564,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
       summary: Get list of users
       tags:
       - users
@@ -585,6 +604,9 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
+      - CsrfToken: []
       summary: Create user
       tags:
       - users
@@ -602,8 +624,8 @@ paths:
       produces:
       - application/json
       responses:
-        "204":
-          description: No Content
+        "200":
+          description: OK
           schema:
             $ref: '#/definitions/response.SuccessResponse'
         "400":
@@ -618,6 +640,9 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
+      - CsrfToken: []
       summary: Delete user
       tags:
       - users
@@ -651,6 +676,8 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
       summary: Get user by ID
       tags:
       - users
@@ -689,6 +716,9 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
+      - CsrfToken: []
       summary: Update user
       tags:
       - users
@@ -723,6 +753,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - JwtToken: []
       summary: Get all users
       tags:
       - users

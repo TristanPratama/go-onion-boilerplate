@@ -1,8 +1,10 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/ilyakaznacheev/cleanenv"
 	"github.com/subosito/gotenv"
@@ -81,8 +83,7 @@ type (
 func NewConfig() (*Config, error) {
 	cfg := &Config{}
 
-	if err := gotenv.Load(); err != nil {
-		root := findRoot()
+	if root, err := findRoot(); err == nil {
 		envPath := filepath.Join(root, ".env")
 		_ = gotenv.Load(envPath)
 	}
@@ -95,23 +96,32 @@ func NewConfig() (*Config, error) {
 	return cfg, nil
 }
 
-func findRoot() string {
-	dir, err := os.Getwd()
-	if err != nil {
-		panic(err)
+func findRoot() (string, error) {
+	if _, file, _, ok := runtime.Caller(0); ok {
+		if root, err := findRootFromDir(filepath.Dir(file)); err == nil {
+			return root, nil
+		}
 	}
 
+	wd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+
+	return findRootFromDir(wd)
+}
+
+func findRootFromDir(startDir string) (string, error) {
+	dir := startDir
 	for {
 		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir
+			return dir, nil
 		}
 
 		parent := filepath.Dir(dir)
-
 		if parent == dir {
-			panic("project root not found")
+			return "", fmt.Errorf("project root not found (go.mod)")
 		}
-
 		dir = parent
 	}
 }

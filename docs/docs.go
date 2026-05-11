@@ -159,6 +159,11 @@ const docTemplate = `{
         },
         "/api/v1/todo": {
             "get": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    }
+                ],
                 "description": "Get paginated list of todos for current user",
                 "consumes": [
                     "application/json"
@@ -249,6 +254,14 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    },
+                    {
+                        "CsrfToken": []
+                    }
+                ],
                 "description": "Create a new todo for current user",
                 "consumes": [
                     "application/json"
@@ -313,6 +326,11 @@ const docTemplate = `{
         },
         "/api/v1/todo/{id}": {
             "get": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    }
+                ],
                 "description": "Get detailed information of a todo by ID for current user",
                 "consumes": [
                     "application/json"
@@ -369,10 +387,24 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/response.ValidationErrorResponse"
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrorResponse"
+                        }
                     }
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    },
+                    {
+                        "CsrfToken": []
+                    }
+                ],
                 "description": "Update todo by ID for current user",
                 "consumes": [
                     "application/json"
@@ -442,6 +474,14 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    },
+                    {
+                        "CsrfToken": []
+                    }
+                ],
                 "description": "Soft delete todo by ID for current user",
                 "consumes": [
                     "application/json"
@@ -463,8 +503,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "No Content",
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/response.SuccessResponse"
                         }
@@ -498,6 +538,11 @@ const docTemplate = `{
         },
         "/api/v1/user": {
             "get": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    }
+                ],
                 "description": "Get paginated list of users with optional filtering",
                 "consumes": [
                     "application/json"
@@ -588,6 +633,14 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    },
+                    {
+                        "CsrfToken": []
+                    }
+                ],
                 "description": "Create a new user",
                 "consumes": [
                     "application/json"
@@ -652,6 +705,11 @@ const docTemplate = `{
         },
         "/api/v1/user/all": {
             "get": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    }
+                ],
                 "description": "Get all users (non-paginated)",
                 "consumes": [
                     "application/json"
@@ -708,6 +766,11 @@ const docTemplate = `{
         },
         "/api/v1/user/{id}": {
             "get": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    }
+                ],
                 "description": "Get detailed information of a user by ID",
                 "consumes": [
                     "application/json"
@@ -762,6 +825,14 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    },
+                    {
+                        "CsrfToken": []
+                    }
+                ],
                 "description": "Update user by ID",
                 "consumes": [
                     "application/json"
@@ -819,6 +890,14 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "JwtToken": []
+                    },
+                    {
+                        "CsrfToken": []
+                    }
+                ],
                 "description": "Soft delete user by ID",
                 "consumes": [
                     "application/json"
@@ -840,8 +919,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "No Content",
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/response.SuccessResponse"
                         }

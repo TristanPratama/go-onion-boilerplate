@@ -37,6 +37,7 @@ func SetupRoutes(deps *container.Container) *gin.Engine {
 	// Global middleware
 	router.Use(middleware.LoggerMiddleware(deps.Infra.Logger))
 	router.Use(gzip.Gzip(gzip.DefaultCompression))
+	router.Use(gin.Recovery())
 
 	// CORS middleware
 	if deps.Infra.Config.HTTP.CORSEnabled {

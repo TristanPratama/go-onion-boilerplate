@@ -1,634 +1,361 @@
-# Go Onion Boilerplate
+# Go Pragmatic "Dirty Onion" Boilerplate
 
-A pragmatic implementation of **Clean Architecture / Onion Architecture** for Go projects, designed for small to medium-scale applications.
+![Go](https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go)
+![Framework](https://img.shields.io/badge/Framework-Gin-0078D6?style=flat-square)
+![Database](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat-square&logo=postgresql)
+![Cache](https://img.shields.io/badge/Cache-Redis-DC382D?style=flat-square&logo=redis)
+![ORM](https://img.shields.io/badge/ORM-GORM-C42839?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
----
+> A production-ready, pragmatically designed Golang REST API boilerplate. This project is built on the principles of **Clean/Onion Architecture** but intentionally introduces calculated compromises to optimize for development speed and maintainability in small-to-medium scale applications.
 
-## 📐 Architecture Overview
+> **Note for Reviewers & Myself:** This boilerplate is a personal learning project. The goal is to implement a pragmatic, production-ready architecture in Go. I am open to all feedback, suggestions, and critiques to help improve my understanding and the quality of this codebase.
 
-This boilerplate follows the **Onion Architecture** pattern with a pragmatic approach, balancing architectural purity with development efficiency.
-
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                         Infrastructure Layer                             │
-│  (Database, External APIs, Frameworks, UI)                              │
-│  ┌─────────────────────────────────────────────────────────────────┐    │
-│  │                      Application Layer                           │    │
-│  │  (Use Cases, Application Services)                              │    │
-│  │  ┌─────────────────────────────────────────────────────────┐    │    │
-│  │  │                    Domain Layer                          │    │    │
-│  │  │  (Entities, Repository Interfaces, Domain Services)     │    │    │
-│  │  │  ┌─────────────────────────────────────────────────┐    │    │    │
-│  │  │  │              Core/Entity Layer                   │    │    │    │
-│  │  │  │  (Entities, Value Objects, Business Rules)      │    │    │    │
-│  │  │  └─────────────────────────────────────────────────┘    │    │    │
-│  │  └─────────────────────────────────────────────────────────┘    │    │
-│  └─────────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────────┘
-
-                    Dependency Rule: → Points INWARD only
-```
-
-### The Golden Rule
-> **Dependencies ALWAYS point inward.** Outer layers can depend on inner layers, but inner layers must NEVER depend on outer layers.
+[API Docs](#-api-documentation) · [Architecture](#-architecture-the-dirty-onion-philosophy) · [Features](#-features) · [Getting Started](#-getting-started)
 
 ---
 
-## 📁 Project Structure
+## ✨ Features
 
-```
-go-onion-boilerplate/
-│
-├── cmd/                                    # Application entry points
-│   └── api/
-│       └── main.go                        # Main application
-│
-├── config/                                 # Configuration
-│   └── config.go
-│
-├── pkg/                                    # GENERIC, REUSABLE LIBRARIES
-│   ├── cache/                             # Redis client creation
-│   │   └── redis.go
-│   ├── crypto/                            # Encryption utilities
-│   │   └── crypto.go
-│   ├── httpserver/                        # HTTP server wrapper
-│   │   ├── server.go
-│   │   └── options.go
-│   ├── jwt/                               # JWT utilities
-│   │   └── jwt.go
-│   ├── logger/                            # Logging utilities
-│   │   └── logger.go
-│   ├── postgres/                          # PostgreSQL connection
-│   │   ├── postgres.go
-│   │   └── options.go
-│   └── utils/                             # Common utilities
-│       ├── binding.go                     # Request binding with sanitization
-│       ├── pagination.go                  # Pagination helper
-│       ├── response.go                    # Response formatter
-│       ├── validate.go                    # Validation utilities
-│       ├── constant/
-│       │   ├── constant.go
-│       │   └── errors.go
-│       └── helper/
-│           └── sanitize.go                # Input sanitization
-│
-├── internal/                              # PROJECT-SPECIFIC CODE
-│   │
-│   ├── domain/                            # CORE DOMAIN LAYER
-│   │   ├── user.go                        # User entity + interfaces
-│   │   └── todo.go                        # Todo entity + interfaces
-│   │
-│   ├── usecase/                           # APPLICATION LAYER
-│   │   ├── user_usecase.go
-│   │   └── todo_usecase.go
-│   │
-│   ├── repository/                        # DATA ACCESS LAYER
-│   │   ├── gorm/
-│   │   │   ├── user_repository.go
-│   │   │   └── todo_repository.go
-│   │   └── redis/
-│   │       └── redis_repository.go
-│   │
-│   ├── handler/                           # DELIVERY LAYER
-│   │   ├── http/
-│   │   │   └── user_handler.go
-│   │   ├── middleware/
-│   │   └── routes/
-│   │       └── v1.go
-│   │
-│   ├── transport/                         # DTOs
-│   │   ├── request/
-│   │   │   └── user_request.go
-│   │   └── response/
-│   │
-│   ├── migration/                         # Database migrations
-│   │   ├── 000001_create_users_table.up.sql
-│   │   ├── 000001_create_users_table.down.sql
-│   │   ├── 000002_create_todos_table.up.sql
-│   │   └── 000002_create_todos_table.down.sql
-│   │
-│   └── app/                               # Application bootstrap
-│       └── app.go
-│
-├── Dockerfile
-├── Makefile
-├── go.mod
-└── README.md
-```
+| Feature | Description |
+|---|---|
+| **Pragmatic Onion Architecture** | A "Dirty Onion" approach that balances architectural purity with development velocity by allowing ORM tags in the domain layer, perfect for small to medium-sized projects. |
+| **Strict DTO Binding** | A multi-layered binding pipeline that **rejects unknown fields**, sanitizes inputs, and validates data to prevent mass assignment vulnerabilities and ensure data integrity. |
+| **i18n Validation Messages** | Uses `go-playground/validator` with a built-in translation layer to provide user-friendly, multi-language error messages out-of-the-box without manual formatting. |
+| **Double-Submit Cookie CSRF** | Stateful CSRF protection for web applications using the robust `gorilla/csrf` library, ensuring secure interactions for authenticated users. |
+| **JWT & Refresh Tokens** | Secure and stateless authentication flow with short-lived access tokens and long-lived refresh tokens, stored securely in `HttpOnly` cookies. |
+| **Rate Limiting** | Per-IP rate limiting middleware to protect your API from abuse and ensure fair usage. |
+| **Dependency Injection Container** | A clean, layered container (`/internal/container`) for managing dependency wiring, making the application easy to initialize, understand, and test. |
+| **Database Migrations** | Plain SQL-based migrations (`/internal/database/migration`) for predictable and version-controlled schema management. |
+| **Comprehensive Testing** | Includes unit and integration tests with a focus on table-driven test cases for clarity and maintainability. Mocks are generated using `mockery`. |
+| **Structured Logging** | Centralized and structured logging using `zerolog` for efficient, parseable logs in production environments. |
+| **Graceful Shutdown** | The server listens for `SIGINT` and `SIGTERM` signals to shut down gracefully, ensuring all in-flight requests are completed. |
+| **Swagger Documentation** | Automatically generated OpenAPI 3.0 documentation available at `/swagger/index.html`. |
 
 ---
 
-## 🏛️ Layer Responsibilities
+## 🏛️ Architecture: The "Dirty Onion" Philosophy
 
-### 1. Domain Layer (`internal/domain/`)
+Strict Clean Architecture dictates that the Domain layer must be completely isolated from external frameworks, including ORMs. While pure, this often leads to excessive boilerplate in Golang, forcing developers to write extensive mappers between `Domain Entities` and `Database Models`.
 
-The **innermost layer** containing:
-- **Entities**: Core business objects with attributes
-- **Repository Interfaces**: Data access contracts
-- **Usecase Interfaces**: Business logic contracts
-
-```go
-// domain/user.go
-package domain
-
-type User struct {
-    ID        uint64         `gorm:"primaryKey" json:"id"`
-    Email     string         `gorm:"uniqueIndex" json:"email"`
-    Password  string         `json:"-"`
-    CreatedAt time.Time      `json:"created_at"`
-    UpdatedAt time.Time      `json:"updated_at"`
-    DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
-}
-
-// Repository Interface - defines WHAT, not HOW
-type UserRepository interface {
-    Create(ctx context.Context, user *User) (*User, error)
-    FindByID(ctx context.Context, id uint64) (*User, error)
-    FindByEmail(ctx context.Context, email string) (*User, error)
-    Update(ctx context.Context, user *User) error
-    Delete(ctx context.Context, id uint64) error
-    List(ctx context.Context, config *utils.PaginationConfig) (*utils.PaginationResult, error)
-}
-
-// Usecase Interface - defines business operations
-type UserUsecase interface {
-    Create(ctx context.Context, user *User) (*User, error)
-    FindByID(ctx context.Context, id uint64) (*User, error)
-    // ...
-}
-```
-
-#### Pragmatic Approach: GORM Tags in Domain
-
-Following Uncle Bob's principle:
-> *"Architecture is about intent, not about frameworks. Use pragmatism."*
-
-For **small to medium-scale projects**, keeping GORM tags in domain entities is an acceptable trade-off:
+**Our Pragmatic Compromise:** We allow infrastructure-specific tags (like GORM tags) directly inside our `internal/domain` structs.
 
 | Aspect | Pure Architecture | Pragmatic (This Boilerplate) |
 |--------|------------------|------------------------------|
-| Domain purity | ✅ No framework tags | ⚠️ Has GORM tags |
-| Development speed | ❌ Slower (manual mapping) | ✅ Faster |
-| Code complexity | ❌ More boilerplate | ✅ Less code |
-| ORM switching | ✅ Easy | ⚠️ Requires refactoring |
-| **Best for** | Enterprise/Large | **Small-Medium** ✅ |
+| **Domain Purity** | ✅ No framework tags | ⚠️ Has GORM tags |
+| **Development Speed** | ❌ Slower (manual mapping) | ✅ Faster, less boilerplate |
+| **Code Complexity** | ❌ More struct definitions | ✅ Less code, easier to read |
+| **ORM Switching** | ✅ Easy | ⚠️ Requires refactoring domain |
+| **Best For** | Enterprise/Large-Scale | **Small-to-Medium Scale** ✅ |
+
+
+
+![System overflow](./dirty-onion-arch.png)
+
+### The Golden Rule & Our Mitigation
+
+> **Dependencies ALWAYS point inward.** Outer layers can depend on inner layers, but inner layers must NEVER depend on outer layers.
+
+Even with GORM tags, we uphold this rule. The `usecase` layer depends only on `domain` interfaces, not on GORM.
+
+To mitigate the risks of coupling the domain to the database (like mass assignment vulnerabilities), we enforce a strict rule: **NEVER bind incoming requests directly to domain entities.** Instead, we use dedicated Data Transfer Objects (DTOs) in the `internal/transport` layer.
+
+```
+Client Request (JSON) -> [Transport DTO] -> Usecase -> [Domain Entity] -> Repository
+```
+
+This creates a defensive barrier, ensuring that only the fields explicitly defined in our `request` DTOs can be mapped from client input.
 
 ---
 
-### 2. Usecase Layer (`internal/usecase/`)
+## 📁 Project Structure & Sub-functions
 
-Contains **business logic** and orchestrates domain operations:
+The codebase is organized into `/cmd`, `/internal`, and `/pkg` following standard Go project layouts. The structure is designed to be self-documenting, with each directory having a clear and distinct responsibility.
 
-```go
-// usecase/user_usecase.go
-package usecase
-
-type userUsecase struct {
-    userRepo domain.UserRepository
-    cache    *cache.RedisCache
-}
-
-func NewUserUsecase(userRepo domain.UserRepository, cache *cache.RedisCache) domain.UserUsecase {
-    return &userUsecase{
-        userRepo: userRepo,
-        cache:    cache,
-    }
-}
-
-func (uc *userUsecase) Create(ctx context.Context, user *domain.User) (*domain.User, error) {
-    // Business logic here
-    // - Validate business rules
-    // - Hash password
-    // - Create user
-    // - Invalidate cache
-    
-    createdUser, err := uc.userRepo.Create(ctx, user)
-    if err != nil {
-        return nil, err
-    }
-    
-    _ = uc.cache.Delete(ctx, constant.Users)
-    return createdUser, nil
-}
+```
+go-onion-boilerplate/
+├── cmd/
+│   └── app/
+│       └── main.go              # Application entry point
+├── config/
+│   └── config.go                # Environment configuration
+├── docs/                        # Documentation (Swagger, ADRs)
+├── internal/
+│   ├── app/                     # Application bootstrap and server
+│   ├── container/               # Dependency injection container
+│   ├── database/
+│   │   └── migration/           # SQL migration files
+│   ├── domain/                  # Core business entities and interfaces
+│   ├── handler/
+│   │   ├── http/                # HTTP handlers
+│   │   └── middleware/          # HTTP middleware
+│   ├── mocks/                   # Generated mocks for testing
+│   ├── repository/
+│   │   ├── gorm/                # GORM implementation of repositories
+│   │   └── redis/               # Redis implementation of repositories
+│   ├── routes/                  # HTTP route definitions
+│   ├── transport/
+│   │   ├── request/             # Request DTOs
+│   │   └── response/            # Response DTOs
+│   └── usecase/                 # Business logic implementation
+├── pkg/                         # Shared, reusable utility packages
+│   ├── crypto/                  # Hashing and encryption
+│   ├── httpserver/              # Generic HTTP server wrapper
+│   ├── jwt/                     # JWT generation and validation
+│   ├── logger/                  # Structured logger (zerolog)
+│   ├── persistence/             # DB-agnostic helpers (e.g., pagination)
+│   ├── postgres/                # PostgreSQL connection helper
+│   ├── redis/                   # Redis connection helper
+│   └── utils/                   # Core utilities (binding, validation, etc.)
+├── .env.example                 # Example environment variables
+├── Dockerfile
+├── go.mod
+├── Makefile
+└── README.md
 ```
 
-**Key points:**
-- Depends only on **domain interfaces**
-- Contains **business rules validation**
-- Orchestrates **multiple repository calls**
-- Handles **caching logic**
+### `/cmd` - The Entry Point
+*   **`cmd/app/main.go`**: The absolute entry point of the application. Its only job is to load configuration from `config` and invoke the application bootstrap process in `internal/app`. It contains zero business logic.
+
+### `/config` - Configuration Management
+*   **`config/config.go`**: Parses environment variables (from `.env` files or the OS environment) into a strongly-typed Go struct using the `cleanenv` library. This centralizes all configuration and ensures the application fails fast on startup if required variables are missing.
+
+### `/docs` - API Documentation & Notes
+*   Contains generated Swagger/OpenAPI files (`swagger.yaml`, `swagger.json`) for API documentation.
+*   Also serves as a repository for project-specific technical notes and Architecture Decision Records (ADRs), such as the detailed explanations for CSRF protection, validation, and binding strategies.
+
+### `/internal` - Private Application Code
+This is where the core logic of your application lives. Following Go's convention, code in this directory cannot be imported by other projects, ensuring your internal logic is not unintentionally coupled to external modules.
+
+*   **`/internal/domain` (The Core)**:
+    *   **Purpose**: To define the "what" of your business—the fundamental entities and rules.
+    *   **Contains**: Core business entities as Go structs (e.g., `User`, `Todo`) and the `interfaces` that define the contracts for repositories and use cases (e.g., `UserRepository`, `UserUsecase`).
+    *   **Why**: This layer is the heart of the application. The interfaces ensure that the business logic (`usecase`) is completely decoupled from the implementation details of data storage (`repository`). The GORM tags are a pragmatic choice for development speed, a core tenet of the "Dirty Onion" philosophy.
+
+*   **`/internal/transport` (The Defense Line)**:
+    *   **Purpose**: To act as a dedicated layer for Data Transfer Objects (DTOs) that define the API's public contract.
+    *   **Contains**: `request` and `response` structs. For example, `request.CreateUserRequest` defines the exact fields a client can send when creating a user.
+    *   **Why**: This is a critical security and design pattern. Since our Domain structs contain database tags, we **never** expose them directly to the client. Transport DTOs decouple the API contract from the database schema and are our primary defense against mass assignment vulnerabilities. They allow the API shape to evolve independently of the internal data model.
+
+*   **`/internal/handler` (The Interface Adapters)**:
+    *   **Purpose**: To handle incoming requests from a specific delivery mechanism (in this case, HTTP) and translate them into application-specific commands.
+    *   **Contains**: Gin HTTP handlers (`/http`) and shared middleware (`/middleware` like authentication, CORS, CSRF).
+    *   **Why**: This layer is responsible for all protocol-specific concerns. It parses requests into `transport` DTOs, calls the appropriate `usecase` to perform the business logic, and formats the `transport` response DTOs back into an HTTP response (e.g., JSON). It knows nothing about the database, only how to orchestrate the flow of data in and out of the application.
+
+*   **`/internal/usecase` (The Business Logic)**:
+    *   **Purpose**: To orchestrate the application's business rules and workflows. This is where your features are implemented.
+    *   **Contains**: Concrete implementations of the domain use case interfaces (e.g., `userUsecase`, `todoUsecase`).
+    *   **Why**: This is where your actual business logic resides. A use case might coordinate data from multiple repositories, call domain services, handle caching, and execute the precise steps required to fulfill a business operation (e.g., "create a new user"). It depends only on the `domain` interfaces, making it completely independent of Gin, GORM, or any other framework.
+
+*   **`/internal/repository` (The Data Access Layer)**:
+    *   **Purpose**: To implement the data persistence and retrieval logic defined by the domain repository interfaces.
+    *   **Contains**: Concrete repository implementations. This boilerplate provides examples for GORM (`/gorm`) and Redis (`/redis`).
+    *   **Why**: This layer abstracts the database away from the rest of the application. The use cases simply call `userRepo.Create(user)`, without knowing or caring if the data is being stored in PostgreSQL, MySQL, or an in-memory store. This makes the system highly modular and easy to test, as you can swap the real repository with a mock.
+
+*   **`/internal/container` (Dependency Injection)**:
+    *   **Purpose**: To manage the instantiation and wiring of all dependencies in the application.
+    *   **Contains**: A set of provider functions that build the application's components in a layered, logical order (`infrastructure.go` -> `repository.go` -> `usecase.go` -> `http.go`).
+    *   **Why**: Instead of a monolithic `main.go` file where everything is initialized, this container provides a clean, readable, and maintainable way to construct the application. It makes the dependency graph explicit and simplifies integration testing by allowing easy replacement of components at the initialization stage.
+
+*   **`/internal/app` (The Bootstrapper)**:
+    *   **Purpose**: To initialize and run the application.
+    *   **Contains**: The main application server logic, which includes setting up the Gin router, starting the HTTP server, and handling graceful shutdowns.
+    *   **Why**: It acts as the conductor, taking all the constructed components from the `container` and starting the application's services. The graceful shutdown logic ensures that the application can terminate cleanly, finishing any in-flight requests before exiting.
+
+### `/pkg` - Shared, Generic Libraries
+This directory contains reusable packages that are not tied to the business domain of this specific project. They are generic enough that they could theoretically be extracted and published as independent libraries. **No business logic or domain-specific code should ever exist here.**
+
+*   **`/pkg/postgres`, `/pkg/redis`**: Wrappers for database and cache connections, handling configuration, connection pooling, and retry logic.
+*   **`/pkg/crypto`, `/pkg/jwt`**: Utilities for security-related operations like password hashing, data encryption, and JWT management.
+*   **`/pkg/utils`**: A collection of the most critical common helpers. This is where the core logic for the strict binding pipeline, validation engine, and standardized API responses lives. It's the foundation of the application's request handling.
+*   **`/pkg/persistence`**: Contains generic, database-agnostic utilities. The pagination helper is a key example, providing a reusable way to paginate results regardless of the underlying data source.
 
 ---
 
-### 3. Repository Layer (`internal/repository/`)
+## 🛡️ Deep Dive: Strict Binding & Validation
 
-**Implements** domain interfaces with specific data sources:
+To protect against mass assignment vulnerabilities and ensure the highest level of data integrity, this boilerplate employs a custom, multi-step binding and validation pipeline that goes far beyond what standard frameworks offer by default.
 
-```go
-// repository/gorm/user_repository.go
-package gorm
+### The Problem: Why Default Binding is Insufficient and Risky
 
-type userRepo struct {
-    db *gorm.DB
-}
+Gin's default `c.ShouldBindJSON()` is convenient but has a major security drawback: it **silently ignores unknown fields**. If a malicious user sends a request containing extra fields (e.g., `"is_admin": true` or `"balance": 99999`), the default binder will simply discard them without raising an error. This behavior can mask serious vulnerabilities and makes it impossible to enforce a strict API contract.
 
-func NewUserRepo(db *gorm.DB) domain.UserRepository {
-    return &userRepo{db: db}
-}
+### The Solution: A Defense-in-Depth 4-Step Pipeline
 
-func (r *userRepo) Create(ctx context.Context, user *domain.User) (*domain.User, error) {
-    if err := r.db.WithContext(ctx).Create(user).Error; err != nil {
-        return nil, err
-    }
-    return user, nil
-}
+Our custom `Binder.BindJSON()` method, located in `pkg/utils/binding.go`, enforces a strict, sequential pipeline for every incoming request. This ensures that by the time the data reaches your use case, it is guaranteed to be well-formed, sanitized, and fully validated.
 
-func (r *userRepo) List(ctx context.Context, config *utils.PaginationConfig) (*utils.PaginationResult, error) {
-    var users []domain.User
-    
-    // Set searchable columns
-    config.SearchCols = []string{"email"}
-    
-    // Validate sort fields
-    allowedSortFields := map[string]string{
-        "id":         "id",
-        "email":      "email",
-        "created_at": "created_at",
-    }
-    config.ValidateSort(allowedSortFields)
-    
-    query := r.db.WithContext(ctx).Model(&domain.User{})
-    return utils.Paginate(query, config, &users)
-}
+```
+┌──────────────────┐    ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
+│ 1. Strict Check  │    │  2. Data Binding │      │  3. Sanitize     │      │  4. Validate     │
+└──────────────────┘    └──────────────────┘      └──────────────────┘      └──────────────────┘
+       │                          │                        │                        │
+Reject if request        Use Gin's standard        Sanitize all string       Run business rule
+has fields not in        binding to map data       fields to prevent         validation using
+the request DTO.         to the struct.            XSS attacks.              `validator.v10`.
 ```
 
-**Key points:**
-- Implements **domain repository interfaces**
-- Contains **database-specific logic**
-- Handles **pagination at repository level** (best practice)
-- Validates **sort fields** to prevent SQL injection
+1.  **Step 1: Strict Field Check (The Gatekeeper)**
+    *   **What it does**: Before any binding occurs, the raw request body is decoded into a generic `map[string]interface{}`. We then use Go's reflection to get a list of all allowed fields from the request DTO's `json` tags. The incoming map keys are compared against this allowlist.
+    *   **Why it's critical**: If any field exists in the request that is not explicitly defined in the DTO struct, the request is **immediately rejected with a `422 Unprocessable Entity` error**. This single step completely eliminates the risk of mass assignment attacks and ensures that clients adhere strictly to the API contract.
 
----
+2.  **Step 2: Data Binding**
+    *   **What it does**: If the strict check passes, we proceed with Gin's standard `c.ShouldBindJSON()` to perform the actual data binding from the request body into the strongly-typed DTO struct.
+    *   **Why it's separate**: We leverage the framework's battle-tested binding logic for type conversion and mapping, but only *after* we've confirmed the request's structure is valid.
 
-### 4. Handler Layer (`internal/handler/`)
+3.  **Step 3: Input Sanitization**
+    *   **What it does**: After the data is bound to the struct, we recursively walk through the struct's fields. Any field of type `string` is passed through a sanitization engine (using `bluemonday`) to strip potentially malicious HTML and script tags.
+    *   **Why it's important**: This provides an automated, application-wide defense against Cross-Site Scripting (XSS) attacks. By sanitizing data *before* validation and processing, we ensure that no malicious content ever reaches the business logic or database.
 
-Handles **HTTP requests** and delegates to usecases:
+4.  **Step 4: Business Rule Validation**
+    *   **What it does**: Finally, the sanitized and bound struct is passed to our custom validator instance, which uses `go-playground/validator/v10`. This checks for standard rules like `required`, `min`, `max`, and `email`, as well as custom-defined rules like `password_secure`.
+    *   **Why it's the final step**: Validation is performed on clean, sanitized, and correctly typed data. This ensures that the business logic can trust the inputs it receives.
 
-```go
-// handler/http/user_handler.go
-package http
+This defense-in-depth approach provides multiple layers of protection and guarantees that your application's core logic only ever operates on data that is safe, expected, and valid.
 
-type UserHandler struct {
-    userUsecase domain.UserUsecase
-    binder      *utils.Binder
-    logger      logger.Interface
-}
+### User-Friendly Validation Messages
 
-func NewUserHandler(
-    router *gin.RouterGroup,
-    userUsecase domain.UserUsecase,
-    binder *utils.Binder,
-    logger logger.Interface,
-) {
-    h := &UserHandler{
-        userUsecase: userUsecase,
-        binder:      binder,
-        logger:      logger,
-    }
+A common pain point in API development is cryptic validation errors. This boilerplate solves that by integrating `go-playground/universal-translator`.
 
-    router.POST("/users", h.Create)
-    router.GET("/users", h.List)
-    router.GET("/users/:id", h.GetByID)
-}
+**Before (Default, Cryptic):**
+`Key: 'CreateUserRequest.Password' Error:Field validation for 'Password' failed on the 'password_secure' tag`
 
-func (h *UserHandler) Create(c *gin.Context) {
-    var req request.CreateUserRequest
-    
-    if err := h.binder.BindJSON(c, &req); err != nil {
-        utils.ResponseValidationError(c, utils.FormatBindingError(err))
-        return
-    }
-    
-    user := &domain.User{
-        Email:    req.Email,
-        Password: req.Password,
-    }
-    
-    result, err := h.userUsecase.Create(c.Request.Context(), user)
-    if err != nil {
-        utils.ResponseInternalServerError(c, "Failed to create user")
-        return
-    }
-    
-    utils.ResponseCreated(c, result)
-}
-```
+**After (Translated, User-Friendly):**
+`"field": "Password", "message": "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"`
 
----
-
-### 5. Transport Layer (`internal/transport/`)
-
-Contains **DTOs** for request/response:
-
-```go
-// transport/request/user_request.go
-package request
-
-type CreateUserRequest struct {
-    Email    string `json:"email" binding:"required,email"`
-    Password string `json:"password" binding:"required,min=8"`
-}
-
-type ListUserRequest struct {
-    Page    int    `form:"page" binding:"omitempty,min=1"`
-    Limit   int    `form:"limit" binding:"omitempty,min=1,max=100"`
-    Keyword string `form:"keyword" binding:"omitempty,max=100"`
-    Sort    string `form:"sort" binding:"omitempty"`
-    Order   string `form:"order" binding:"omitempty,oneof=asc desc"`
-}
-```
-
----
-
-## 🔧 Utilities (`pkg/utils/`)
-
-### Request Binding with Sanitization
-
-```go
-// Binding flow: Strict Check → Bind → Sanitize → Validate
-
-func (b *Binder) BindJSON(c *gin.Context, obj interface{}) error {
-    // 1. Check for unknown fields (mass assignment protection)
-    if err := StrictBodyBinding(c, obj); err != nil {
-        return err
-    }
-    
-    // 2. Bind JSON to struct
-    if err := c.ShouldBindJSON(obj); err != nil {
-        return err
-    }
-    
-    // 3. Sanitize all string fields (XSS protection)
-    val := reflect.ValueOf(obj)
-    helper.RecursiveSanitize(val.Elem())
-    
-    // 4. Validate struct
-    if err := b.validator.Struct(obj); err != nil {
-        return err
-    }
-    
-    return nil
-}
-```
-
-**Features:**
-- ✅ **Mass Assignment Protection**: Detects unknown fields
-- ✅ **XSS Protection**: Recursive HTML sanitization
-- ✅ **Type Validation**: Using go-playground/validator
-- ✅ **Custom Messages**: User-friendly error messages
-
-### Pagination
-
-```go
-// Pagination at repository layer (best practice)
-func Paginate(query *gorm.DB, config *PaginationConfig, result interface{}) (*PaginationResult, error) {
-    config.ValidateAndSetDefaults()
-    
-    // Apply search
-    if config.Keyword != "" && len(config.SearchCols) > 0 {
-        query = ApplySearch(query, config.Keyword, config.SearchCols)
-    }
-    
-    // Count total
-    var total int64
-    query.Count(&total)
-    
-    // Apply pagination and sorting
-    query.Order(config.Sort + " " + config.Order).
-        Offset(config.GetOffset()).
-        Limit(config.Limit).
-        Find(result)
-    
-    return &PaginationResult{
-        Data: result,
-        Meta: &MetaData{
-            CurrentPage: int64(config.Page),
-            PerPage:     int64(config.Limit),
-            TotalPages:  calculateTotalPages(total, config.Limit),
-            TotalCount:  total,
-        },
-    }, nil
-}
-```
-
-**Why pagination at repository layer?**
-
-| Aspect | Repository Layer ✅ | Usecase Layer ❌ |
-|--------|---------------------|------------------|
-| Separation of Concerns | Data access logic | Business logic leak |
-| Database Independence | Usecase doesn't know DB | Usecase knows DB details |
-| Testability | Easy to mock | Hard to test query logic |
-| Schema Knowledge | Repository knows columns | Usecase shouldn't know |
-
-### Response Formatting
-
-```go
-// Consistent response structure
-type Response struct {
-    Status  int         `json:"status"`
-    Message string      `json:"message"`
-    Data    interface{} `json:"data,omitempty"`
-    Errors  interface{} `json:"errors,omitempty"`
-    Meta    *MetaData   `json:"meta,omitempty"`
-}
-
-// Usage
-utils.ResponseSuccess(c, user)
-utils.ResponseCreated(c, user)
-utils.ResponsePagination(c, users, meta)
-utils.ResponseValidationError(c, errors)
-utils.ResponseNotFound(c, "User not found")
-utils.ResponseUnauthorized(c, "Invalid token")
-
-// File responses
-utils.ResponseFileAttachment(c, buffer, "report.xlsx")  // Download
-utils.ResponseFileInline(c, buffer, "document.pdf")     // View in browser
-```
-
----
-
-## 🗄️ Database Migrations
-
-Using `golang-migrate`:
-
-```sql
--- 000001_create_users_table.up.sql
-CREATE TABLE IF NOT EXISTS users(
-    id BIGSERIAL NOT NULL PRIMARY KEY,
-    email VARCHAR NOT NULL UNIQUE,
-    password VARCHAR NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW(),
-    deleted_at TIMESTAMPTZ
-);
-
-CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-CREATE INDEX IF NOT EXISTS idx_users_deleted_at ON users(deleted_at);
-
--- 000002_create_todos_table.up.sql
-CREATE TABLE IF NOT EXISTS todos (
-    id BIGSERIAL NOT NULL PRIMARY KEY,
-    user_id BIGINT NOT NULL,
-    title VARCHAR NOT NULL,
-    description TEXT NOT NULL,
-    completed BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CONSTRAINT fk_todos_user_id FOREIGN KEY (user_id) 
-        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_todos_user_id ON todos(user_id);
-```
-
-**Commands:**
-```bash
-# Create migration
-make migration-create name=create_users_table
-
-# Run migrations
-make migration-up
-
-# Rollback migrations
-make migration-down
-```
+This translation is configured once in `pkg/utils/validate.go` and is automatically applied to all validation errors, providing a vastly superior experience for both developers consuming the API and end-users.
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Go 1.21+
-- PostgreSQL
-- Redis (optional)
+- Go 1.26+
+- Docker & Docker Compose
+- Make
 
-### Installation
-
-```bash
-# Clone repository
-git clone https://github.com/yourusername/go-onion-boilerplate.git
+### 1. Clone the repository
+```sh
+git clone https://github.com/your-username/go-onion-boilerplate.git
 cd go-onion-boilerplate
+```
 
-# Copy environment file
+### 2. Configuration
+Copy the environment file and fill in your configuration details.
+```sh
 cp .env.example .env
+```
+> **Note:** Update `DB_SOURCE`, `REDIS_ADDR`, `JWT_SECRET_KEY`, etc., in the `.env` file.
 
-# Install dependencies
-go mod tidy
+### 3. Run the Application
+This command will start the PostgreSQL and Redis containers using Docker Compose and then run the Go application.
+```sh
+make run
+```
+The API will be available at `http://localhost:8080`.
 
-# Run migrations
-make migration-up
-
-# Run server
-make run-server
+### 4. Run Database Migrations
+To apply the latest database schema changes:
+```sh
+make migrate-up
+```
+To roll back the last migration:
+```sh
+make migrate-down
 ```
 
-### Environment Variables
+### 5. Run Tests
+To run all unit and integration tests:
+```sh
+make test
+```
 
-```env
-# App Configuration
-APP_NAME=go-onion-boilerplate
-APP_VERSION=1.0.0
-APP_MODE=development
-
-# HTTP Server
-API_PORT=8081
-JWT_SECRET=your-super-secret-key
-
-# Database
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=myapp
-DB_POOL_MAX=10
-
-# Logging
-LOG_LEVEL=debug
+### 6. Generate Mocks
+If you add or change any repository or usecase interfaces, you must regenerate the mocks for testing.
+```sh
+make mock
 ```
 
 ---
 
-## 📊 Dependency Flow Diagram
+## 🧪 Testing Philosophy: Modular, Parallel, and Readable
 
+This boilerplate emphasizes a structured and efficient approach to testing, centered around the helpers found in `pkg/utils/test.go`. The goal is to make tests easy to write, read, and maintain, while also ensuring they run as quickly as possible.
+
+### Core Principles
+
+1.  **Table-Driven Tests**: We use the standard Go idiom of table-driven tests. The `utils.RunStepCases` function provides a generic runner that iterates through a slice of test cases, reducing boilerplate.
+
+2.  **Modular Test Cases (`TestStepCase`)**: Instead of a single, monolithic test function, each case is a `struct` (`TestStepCase`) with distinct fields for each phase of the test:
+    *   `Name`: A descriptive name for the test case.
+    *   `Setup`: An "Arrange" function to prepare mocks and dependencies. This is where you define expected calls and return values.
+    *   `Exec`: An "Act" function that executes the code being tested (e.g., calling a use case method).
+    *   `Assert` / `AssertWithDeps`: A "Assert" function to validate the outcome, check the error, or inspect the state of mocks after the execution.
+
+    This structure enforces the **Arrange-Act-Assert** pattern, making each test's purpose clear and self-contained.
+
+3.  **Parallel Execution (`t.Parallel()`)**:
+    *   **Why?**: To significantly speed up the test suite. Inside `utils.RunStepCases`, each test case (`t.Run(...)`) is immediately marked for parallel execution with `t.Parallel()`. This allows Go's test runner to execute multiple test cases concurrently, which is especially beneficial as the number of tests grows.
+    *   **How it's safe**: Parallel execution is safe here because each test case is completely isolated. The `newDeps(t)` function passed to `RunStepCases` ensures that every test case gets its own fresh set of dependencies (like mock repositories and use cases). This prevents tests from interfering with each other and avoids race conditions.
+
+### Example Test Flow
+
+```go
+// A simplified example from a use case test
+func TestUserUsecase_Create(t *testing.T) {
+	// Define dependencies for each test run
+	type deps struct {
+		userRepo *mocks.UserRepository
+		// ... other mocks
+	}
+
+	cases := []utils.TestUsecaseStepCase[deps]{
+		{
+			Name: "Success",
+			Setup: func(d deps) {
+				// ARRANGE: Setup mock expectations
+				d.userRepo.On("GetByEmail", mock.Anything, "test@example.com").Return(nil, nil)
+				d.userRepo.On("Create", mock.Anything, mock.AnythingOfType("*domain.User")).Return(&domain.User{ID: 1}, nil)
+			},
+			Exec: func(ctx context.Context, d deps) error {
+				// ACT: Execute the use case method
+				uc := usecase.NewUserUsecase(d.userRepo, ...)
+				_, err := uc.Create(ctx, &domain.User{Email: "test@example.com", ...})
+				return err
+			},
+			Assert: func(t *testing.T, err error) {
+				// ASSERT: Check the outcome
+				require.NoError(t, err)
+			},
+		},
+		// ... other cases like "Email already exists"
+	}
+
+	// Run all cases in parallel
+	utils.RunUsecaseStepCases(t, cases, func(t *testing.T) deps {
+		// This function creates a new set of mocks for each parallel test
+		return deps{
+			userRepo: mocks.NewUserRepository(t),
+		}
+	})
+}
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                          │
-│                              pkg/ (Generic)                              │
-│  ┌────────────────────────────────────────────────────────────────┐     │
-│  │  logger  │  postgres  │  httpserver  │  utils (response, etc) │     │
-│  └────────────────────────────────────────────────────────────────┘     │
-│                                  │                                       │
-│                                  ▼ imported by                          │
-│  ┌──────────────────────────────────────────────────────────────────┐   │
-│  │                        internal/                                  │   │
-│  │                                                                   │   │
-│  │   ┌─────────────────────────────────────────────────────────┐    │   │
-│  │   │                   domain/ (Core)                         │    │   │
-│  │   │  ┌─────────┐  ┌──────────────┐  ┌────────────────┐      │    │   │
-│  │   │  │ Entities│  │ Repository   │  │   Usecase      │      │    │   │
-│  │   │  │         │  │ Interfaces   │  │   Interfaces   │      │    │   │
-│  │   │  └─────────┘  └──────────────┘  └────────────────┘      │    │   │
-│  │   └─────────────────────────▲───────────────────────────────┘    │   │
-│  │                             │                                     │   │
-│  │              ┌──────────────┼──────────────┐                     │   │
-│  │              │              │              │                      │   │
-│  │   ┌──────────┴───────┐  ┌──┴────────────┐  ┌──────────────────┐  │   │
-│  │   │    usecase/      │  │  repository/  │  │    handler/      │  │   │
-│  │   │ (business logic) │  │(data access)  │  │ (HTTP handlers)  │  │   │
-│  │   │                  │  │               │  │                  │  │   │
-│  │   │ depends: domain  │  │depends: domain│  │ depends: usecase │  │   │
-│  │   └──────────────────┘  └───────────────┘  └──────────────────┘  │   │
-│  │                                                                   │   │
-│  └──────────────────────────────────────────────────────────────────┘   │
-│                                                                          │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+
+This approach results in a test suite that is not only fast but also highly readable and scalable.
 
 ---
 
-## ✅ Architecture Compliance
+## 🏁 Conclusion
 
-| Criteria | Score | Notes |
-|----------|-------|-------|
-| Layer Separation | 9/10 | Clear boundaries |
-| Dependency Rule | 9/10 | Dependencies point inward |
-| Dependency Inversion | 8/10 | Interfaces in domain |
-| Framework Independence | 6/10 | GORM coupled (acceptable for scale) |
-| Testability | 8/10 | Interfaces enable mocking |
-| Pragmatism | 10/10 | Right balance for small-medium projects |
-| **Overall** | **8.3/10** | Production ready |
+This Go boilerplate is an opinionated but pragmatic implementation of Clean/Onion Architecture, tailored for the realities of developing small to medium-sized applications. It intentionally trades architectural purity for development velocity by adopting the "Dirty Onion" pattern, while simultaneously introducing robust safeguards like the strict DTO binding pipeline to maintain security and data integrity.
+
+The goal is to provide a solid, production-ready foundation that is easy to understand, extend, and maintain. By establishing clear patterns for dependency injection, configuration, testing, and request handling, it allows developers to focus on writing business logic rather than reinventing the wheel.
+
+Thank you for taking the time to review this project. I hope it serves as a useful reference or starting point for your own Go applications. All feedback is welcome!
 
 ---
 
-## 🔑 Key Takeaways
+## 📚 API Documentation
 
-1. **Dependency Rule**: Always point inward
-2. **Interface in Domain**: Define contracts, implement elsewhere
-3. **Pragmatism over Purity**: GORM tags in domain is OK for small-medium projects
-4. **Pagination in Repository**: Keep data access logic where it belongs
-5. **Binding Flow**: Strict → Bind → Sanitize → Validate
-6. **Consistent Responses**: Use structured response helpers
+API documentation is generated using Swagger from the code comments. Once the application is running, you can access the interactive Swagger UI at:
 
----
-
-## 📚 References
-
-- [Clean Architecture by Robert C. Martin](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
-- [Onion Architecture by Jeffrey Palermo](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)
-- [Go Project Layout](https://github.com/golang-standards/project-layout)
-
----
-
-## 📄 License
-
-MIT License - feel free to use this boilerplate for your projects.
+**[http://{{base_url}}/swagger/index.html](http://{{base_url}}/swagger/index.html)**

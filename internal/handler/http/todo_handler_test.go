@@ -82,7 +82,7 @@ func TestTodoHandler_Create(t *testing.T) {
 			AssertWithDeps: func(t *testing.T, d *todoHandlerDeps, err error) {
 				require.NoError(t, err)
 				require.Equal(t, http.StatusInternalServerError, d.httpCode)
-				require.Equal(t, "Failed to create todo", d.resp.Message)
+				require.Equal(t, "internal server error", d.resp.Message)
 			},
 		},
 		{
@@ -130,7 +130,7 @@ func TestTodoHandler_Update(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).
 					Return(&domain.Todo{ID: 1, UserID: 1, Title: "Existing Todo"}, nil).Once()
 				d.todoUC.On("Update", mock.Anything, mock.MatchedBy(func(todo *domain.Todo) bool {
 					return todo != nil &&
@@ -156,7 +156,7 @@ func TestTodoHandler_Update(t *testing.T) {
 		{
 			Name: "error-usecase",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).
 					Return(&domain.Todo{ID: 1, UserID: 1, Title: "Existing Todo"}, nil).Once()
 				d.todoUC.On("Update", mock.Anything, mock.MatchedBy(func(todo *domain.Todo) bool {
 					return todo != nil && todo.ID == 1
@@ -206,7 +206,7 @@ func TestTodoHandler_Update(t *testing.T) {
 		{
 			Name: "error-mismatch-user-id",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(2)).
 					Return(&domain.Todo{ID: 1, UserID: 1, Title: "Existing Todo"}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
@@ -252,7 +252,7 @@ func TestTodoHandler_Update(t *testing.T) {
 		{
 			Name: "error-todo-not-found",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).Return(nil, constant.ErrExpectedError).Once()
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).Return(nil, domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -276,7 +276,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -293,7 +293,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 		{
 			Name: "error-usecase",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).Return(nil, constant.ErrExpectedError).Once()
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).Return(nil, domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -337,7 +337,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 		{
 			Name: "error-mismatch-user-id",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(2)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -361,9 +361,9 @@ func TestTodoHandler_Delete(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).
 					Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
-				d.todoUC.On("Delete", mock.Anything, int64(1)).Return(nil).Once()
+				d.todoUC.On("Delete", mock.Anything, int64(1), uint64(1)).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -380,7 +380,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 		{
 			Name: "error-record-not-found",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).Return(nil, constant.ErrRecordNotFound).Once()
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).Return(nil, domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -397,9 +397,9 @@ func TestTodoHandler_Delete(t *testing.T) {
 		{
 			Name: "error-usecase",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(1)).
 					Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
-				d.todoUC.On("Delete", mock.Anything, int64(1)).Return(constant.ErrExpectedError).Once()
+				d.todoUC.On("Delete", mock.Anything, int64(1), uint64(1)).Return(constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
@@ -429,7 +429,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 		{
 			Name: "error-mismatch-user-id",
 			Setup: func(d *todoHandlerDeps) {
-				d.todoUC.On("GetByID", mock.Anything, int64(1)).
+				d.todoUC.On("GetByID", mock.Anything, int64(1), uint64(2)).
 					Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo"}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
@@ -518,7 +518,7 @@ func TestTodoHandler_List(t *testing.T) {
 			AssertWithDeps: func(t *testing.T, d *todoHandlerDeps, err error) {
 				require.NoError(t, err)
 				require.Equal(t, http.StatusInternalServerError, d.httpCode)
-				require.Equal(t, "Failed to get todos", d.resp.Message)
+				require.Equal(t, "internal server error", d.resp.Message)
 			},
 		},
 		{

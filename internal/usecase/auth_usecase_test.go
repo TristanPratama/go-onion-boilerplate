@@ -13,7 +13,6 @@ import (
 	"go-onion-boilerplate/pkg/utils/constant"
 
 	"github.com/stretchr/testify/mock"
-	"gorm.io/gorm"
 )
 
 type authDeps struct {
@@ -47,7 +46,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *authDeps) {
-				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), gorm.ErrRecordNotFound).Once()
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), domain.ErrNotFound).Once()
 				d.hashSvc.On("CreatePasswordHash", mock.Anything, newReq().Password).Return("hashed", nil).Once()
 				d.userRepo.On("Create", mock.Anything, mock.MatchedBy(func(u *domain.User) bool {
 					return u != nil && u.Email == newReq().Email && u.Password == "hashed"
@@ -80,7 +79,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 		{
 			Name: "create password hash error",
 			Setup: func(d *authDeps) {
-				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), gorm.ErrRecordNotFound).Once()
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), domain.ErrNotFound).Once()
 				d.hashSvc.On("CreatePasswordHash", mock.Anything, newReq().Password).Return("", constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
@@ -91,7 +90,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 		{
 			Name: "create user error",
 			Setup: func(d *authDeps) {
-				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), gorm.ErrRecordNotFound).Once()
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), domain.ErrNotFound).Once()
 				d.hashSvc.On("CreatePasswordHash", mock.Anything, newReq().Password).Return("hashed", nil).Once()
 				d.userRepo.On("Create", mock.Anything, mock.AnythingOfType("*domain.User")).Return((*domain.User)(nil), constant.ErrExpectedError).Once()
 			},
@@ -173,7 +172,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 		{
 			Name: "invalid credentials",
 			Setup: func(d *authDeps) {
-				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), gorm.ErrRecordNotFound).Once()
+				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
 				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())

@@ -97,9 +97,12 @@ func setupAuthRoutes(v1 *gin.RouterGroup, deps *container.Container) {
 func setupUserRoutes(v1 *gin.RouterGroup, deps *container.Container) {
 	users := v1.Group("/user")
 
-	users.GET("/all", deps.HTTP.UserHandler.FindAll)
-	users.GET("", deps.HTTP.UserHandler.List)
-	users.POST("", deps.HTTP.UserHandler.Create)
+	if deps.Infra.Config.App.Mode == "development" {
+		users.GET("/all", deps.HTTP.UserHandler.FindAll)
+		users.GET("", deps.HTTP.UserHandler.List)
+		users.POST("", deps.HTTP.UserHandler.Create)
+	}
+	users.Use(middleware.SelfOnly())
 	users.GET("/:id", deps.HTTP.UserHandler.GetByID)
 	users.PUT("/:id", deps.HTTP.UserHandler.Update)
 	users.DELETE("/:id", deps.HTTP.UserHandler.Delete)

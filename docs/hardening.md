@@ -16,3 +16,11 @@ Require explicit secrets, origins and database TLS settings. Bearer tokens
 remain the authentication mechanism. CSRF is an optional additional check.
 Local Go tests include legacy hashes, password rules, literal binding, issuer
 and expiry, CSRF cookie round trips, exact CORS origins and chunked bodies.
+
+## 2. Integrity and access
+
+Apply migration 3 after resolving conflicting records. Repository queries scope
+Todo reads and mutations to the authenticated owner. Account details are
+self-only and directory examples require development mode. The local isolated
+PostgreSQL test exercises concurrent signup, unique violation translation,
+soft deletion, ownership, explicit false updates and migration reversal.

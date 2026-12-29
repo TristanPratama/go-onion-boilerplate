@@ -17,23 +17,23 @@ func NewUserRepo(db *gorm.DB) *userRepo {
 }
 
 func (r *userRepo) Create(ctx context.Context, user *domain.User) (*domain.User, error) {
-	return user, r.db.WithContext(ctx).Create(user).Error
+	return user, translate(r.db.WithContext(ctx).Create(user).Error)
 }
 
 func (r *userRepo) Update(ctx context.Context, user *domain.User) error {
-	return r.db.WithContext(ctx).Updates(user).Error
+	return changed(r.db.WithContext(ctx).Updates(user))
 }
 
 func (r *userRepo) FindByID(ctx context.Context, id int64) (*domain.User, error) {
 	user := &domain.User{}
-	return user, r.db.WithContext(ctx).First(user, id).Error
+	return user, translate(r.db.WithContext(ctx).First(user, id).Error)
 }
 
 func (r *userRepo) FindByEmail(ctx context.Context, email string) (*domain.User, error) {
 	var user domain.User
 	err := r.db.WithContext(ctx).First(&user, "email = ?", email).Error
 	if err != nil {
-		return nil, err
+		return nil, translate(err)
 	}
 
 	return &user, nil
@@ -62,7 +62,7 @@ func (r *userRepo) FindAll(ctx context.Context) ([]domain.User, error) {
 }
 
 func (r *userRepo) Delete(ctx context.Context, id int64) error {
-	return r.db.WithContext(ctx).Delete(&domain.User{}, id).Error
+	return changed(r.db.WithContext(ctx).Delete(&domain.User{}, id))
 }
 
 func (r *userRepo) HardDelete(ctx context.Context, id int64) error {

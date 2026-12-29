@@ -107,22 +107,22 @@ func TestTodoUsecase_GetByID(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {
-				d.todoRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo", Description: "This is a sample todo item."}, nil).Once()
+				d.todoRepo.On("FindByID", mock.Anything, int64(1), uint64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo", Description: "This is a sample todo item."}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
 				uc := usecase.NewTodoUsecase(d.todoRepo)
-				_, err := uc.GetByID(ctx, 1)
+				_, err := uc.GetByID(ctx, 1, 1)
 				return err
 			},
 		},
 		{
 			Name: "repo error",
 			Setup: func(d *todoDeps) {
-				d.todoRepo.On("FindByID", mock.Anything, int64(1)).Return(nil, constant.ErrExpectedError).Once()
+				d.todoRepo.On("FindByID", mock.Anything, int64(1), uint64(1)).Return(nil, constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
 				uc := usecase.NewTodoUsecase(d.todoRepo)
-				_, err := uc.GetByID(ctx, 1)
+				_, err := uc.GetByID(ctx, 1, 1)
 				return err
 			},
 			WantErr: constant.ErrExpectedError,
@@ -137,34 +137,34 @@ func TestTodoUsecase_Delete(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {
-				d.todoRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo", Description: "This is a sample todo item."}, nil).Once()
-				d.todoRepo.On("Delete", mock.Anything, int64(1)).Return(nil).Once()
+				d.todoRepo.On("FindByID", mock.Anything, int64(1), uint64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo", Description: "This is a sample todo item."}, nil).Once()
+				d.todoRepo.On("Delete", mock.Anything, int64(1), uint64(1)).Return(nil).Once()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
 				uc := usecase.NewTodoUsecase(d.todoRepo)
-				return uc.Delete(ctx, 1)
+				return uc.Delete(ctx, 1, 1)
 			},
 		},
 		{
 			Name: "todo not found",
 			Setup: func(d *todoDeps) {
-				d.todoRepo.On("FindByID", mock.Anything, int64(1)).Return(nil, constant.ErrExpectedError).Once()
+				d.todoRepo.On("FindByID", mock.Anything, int64(1), uint64(1)).Return(nil, constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
 				uc := usecase.NewTodoUsecase(d.todoRepo)
-				return uc.Delete(ctx, 1)
+				return uc.Delete(ctx, 1, 1)
 			},
 			WantErr: constant.ErrExpectedError,
 		},
 		{
 			Name: "delete error",
 			Setup: func(d *todoDeps) {
-				d.todoRepo.On("FindByID", mock.Anything, int64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo", Description: "This is a sample todo item."}, nil).Once()
-				d.todoRepo.On("Delete", mock.Anything, int64(1)).Return(constant.ErrExpectedError).Once()
+				d.todoRepo.On("FindByID", mock.Anything, int64(1), uint64(1)).Return(&domain.Todo{ID: 1, UserID: 1, Title: "Sample Todo", Description: "This is a sample todo item."}, nil).Once()
+				d.todoRepo.On("Delete", mock.Anything, int64(1), uint64(1)).Return(constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
 				uc := usecase.NewTodoUsecase(d.todoRepo)
-				return uc.Delete(ctx, 1)
+				return uc.Delete(ctx, 1, 1)
 			},
 			WantErr: constant.ErrExpectedError,
 		},

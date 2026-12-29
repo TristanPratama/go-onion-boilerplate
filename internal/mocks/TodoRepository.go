@@ -45,16 +45,16 @@ func (_m *TodoRepository) Create(ctx context.Context, Todo *domain.Todo) (*domai
 }
 
 // Delete provides a mock function with given fields: ctx, id
-func (_m *TodoRepository) Delete(ctx context.Context, id int64) error {
-	ret := _m.Called(ctx, id)
+func (_m *TodoRepository) Delete(ctx context.Context, id int64, owner uint64) error {
+	ret := _m.Called(ctx, id, owner)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Delete")
 	}
 
 	var r0 error
-	if rf, ok := ret.Get(0).(func(context.Context, int64) error); ok {
-		r0 = rf(ctx, id)
+	if rf, ok := ret.Get(0).(func(context.Context, int64, uint64) error); ok {
+		r0 = rf(ctx, id, owner)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -63,8 +63,8 @@ func (_m *TodoRepository) Delete(ctx context.Context, id int64) error {
 }
 
 // FindByID provides a mock function with given fields: ctx, id
-func (_m *TodoRepository) FindByID(ctx context.Context, id int64) (*domain.Todo, error) {
-	ret := _m.Called(ctx, id)
+func (_m *TodoRepository) FindByID(ctx context.Context, id int64, owner uint64) (*domain.Todo, error) {
+	ret := _m.Called(ctx, id, owner)
 
 	if len(ret) == 0 {
 		panic("no return value specified for FindByID")
@@ -72,19 +72,19 @@ func (_m *TodoRepository) FindByID(ctx context.Context, id int64) (*domain.Todo,
 
 	var r0 *domain.Todo
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, int64) (*domain.Todo, error)); ok {
-		return rf(ctx, id)
+	if rf, ok := ret.Get(0).(func(context.Context, int64, uint64) (*domain.Todo, error)); ok {
+		return rf(ctx, id, owner)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, int64) *domain.Todo); ok {
-		r0 = rf(ctx, id)
+	if rf, ok := ret.Get(0).(func(context.Context, int64, uint64) *domain.Todo); ok {
+		r0 = rf(ctx, id, owner)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*domain.Todo)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, int64) error); ok {
-		r1 = rf(ctx, id)
+	if rf, ok := ret.Get(1).(func(context.Context, int64, uint64) error); ok {
+		r1 = rf(ctx, id, owner)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -93,16 +93,16 @@ func (_m *TodoRepository) FindByID(ctx context.Context, id int64) (*domain.Todo,
 }
 
 // HardDelete provides a mock function with given fields: ctx, id
-func (_m *TodoRepository) HardDelete(ctx context.Context, id int64) error {
-	ret := _m.Called(ctx, id)
+func (_m *TodoRepository) HardDelete(ctx context.Context, id int64, owner uint64) error {
+	ret := _m.Called(ctx, id, owner)
 
 	if len(ret) == 0 {
 		panic("no return value specified for HardDelete")
 	}
 
 	var r0 error
-	if rf, ok := ret.Get(0).(func(context.Context, int64) error); ok {
-		r0 = rf(ctx, id)
+	if rf, ok := ret.Get(0).(func(context.Context, int64, uint64) error); ok {
+		r0 = rf(ctx, id, owner)
 	} else {
 		r0 = ret.Error(0)
 	}

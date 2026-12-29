@@ -23,8 +23,8 @@ func (uc *todoUsecase) Update(ctx context.Context, todo *domain.Todo) error {
 	return uc.todoRepo.Update(ctx, todo)
 }
 
-func (uc *todoUsecase) GetByID(ctx context.Context, id int64) (*domain.Todo, error) {
-	return uc.todoRepo.FindByID(ctx, id)
+func (uc *todoUsecase) GetByID(ctx context.Context, id int64, owner uint64) (*domain.Todo, error) {
+	return uc.todoRepo.FindByID(ctx, id, owner)
 }
 
 func (uc *todoUsecase) FindByUserID(ctx context.Context, id int64, page int, limit int, keyword, sort, order string) (*domain.PaginationResult, error) {
@@ -38,11 +38,11 @@ func (uc *todoUsecase) FindByUserID(ctx context.Context, id int64, page int, lim
 	return result, nil
 }
 
-func (uc *todoUsecase) Delete(ctx context.Context, id int64) error {
-	_, err := uc.todoRepo.FindByID(ctx, id)
+func (uc *todoUsecase) Delete(ctx context.Context, id int64, owner uint64) error {
+	_, err := uc.todoRepo.FindByID(ctx, id, owner)
 	if err != nil {
 		return err
 	}
 
-	return uc.todoRepo.Delete(ctx, id)
+	return uc.todoRepo.Delete(ctx, id, owner)
 }

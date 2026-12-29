@@ -68,3 +68,14 @@ func TestBodyLimit(t *testing.T) {
 		}
 	}
 }
+
+func TestSelfOnly(t *testing.T) {
+	r := gin.New()
+	r.Use(func(c *gin.Context) { c.Set("user_id", uint64(1)) }, SelfOnly())
+	r.GET("/:id", func(c *gin.Context) { c.Status(204) })
+	for path, status := range map[string]int{"/1": 204, "/2": 404} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		require.Equal(t, status, w.Code)
+	}
+}

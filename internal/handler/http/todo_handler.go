@@ -65,7 +65,7 @@ func (h *TodoHandler) List(c *gin.Context) {
 		query.Order,
 	)
 	if err != nil {
-		utils.ResponseInternalServerError(c, "Failed to get todos")
+		respondError(c, err)
 		return
 	}
 
@@ -99,9 +99,9 @@ func (h *TodoHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	todo, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
+	todo, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID, userID)
 	if err != nil {
-		utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
+		respondError(c, err)
 		return
 	}
 
@@ -154,7 +154,7 @@ func (h *TodoHandler) Create(c *gin.Context) {
 
 	created, err := h.TodoUC.Create(c.Request.Context(), todo)
 	if err != nil {
-		utils.ResponseInternalServerError(c, "Failed to create todo")
+		respondError(c, err)
 		return
 	}
 
@@ -202,9 +202,9 @@ func (h *TodoHandler) Update(c *gin.Context) {
 		return
 	}
 
-	existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
+	existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID, userID)
 	if err != nil {
-		utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
+		respondError(c, err)
 		return
 	}
 	if existing.UserID != userID {
@@ -212,7 +212,7 @@ func (h *TodoHandler) Update(c *gin.Context) {
 		return
 	}
 
-	update := &domain.Todo{ID: existing.ID}
+	update := &domain.Todo{ID: existing.ID, UserID: userID}
 	if req.Title != "" {
 		update.Title = req.Title
 	}
@@ -224,7 +224,7 @@ func (h *TodoHandler) Update(c *gin.Context) {
 	}
 
 	if err := h.TodoUC.Update(c.Request.Context(), update); err != nil {
-		utils.ResponseInternalServerError(c, "Failed to update todo")
+		respondError(c, err)
 		return
 	}
 
@@ -259,9 +259,9 @@ func (h *TodoHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID)
+	existing, err := h.TodoUC.GetByID(c.Request.Context(), reqUri.ID, userID)
 	if err != nil {
-		utils.ResponseNotFound(c, constant.MsgFailedToRetrieveData)
+		respondError(c, err)
 		return
 	}
 
@@ -270,8 +270,8 @@ func (h *TodoHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	if err := h.TodoUC.Delete(c.Request.Context(), reqUri.ID); err != nil {
-		utils.ResponseInternalServerError(c, "Failed to delete todo")
+	if err := h.TodoUC.Delete(c.Request.Context(), reqUri.ID, userID); err != nil {
+		respondError(c, err)
 		return
 	}
 

@@ -8,8 +8,6 @@ import (
 	"go-onion-boilerplate/internal/transport/request"
 	"go-onion-boilerplate/pkg/crypto"
 	"go-onion-boilerplate/pkg/jwt"
-
-	"gorm.io/gorm"
 )
 
 type authUsecase struct {
@@ -30,12 +28,12 @@ func NewAuthUsecase(userRepo domain.UserRepository, cache redis.RedisCache, cryp
 
 func (u *authUsecase) SignUp(ctx context.Context, request *request.SignUpReq) error {
 	existingUser, err := u.userRepo.FindByEmail(ctx, request.Email)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, domain.ErrNotFound) {
 		return err
 	}
 
 	if existingUser != nil {
-		return errors.New("user with the given email already exists")
+		return domain.ErrConflict
 	}
 
 	hashedPassword, err := u.crypto.CreatePasswordHash(ctx, request.Password)
@@ -57,7 +55,7 @@ func (u *authUsecase) SignUp(ctx context.Context, request *request.SignUpReq) er
 func (u *authUsecase) SignIn(ctx context.Context, request *request.SignInReq) (string, error) {
 	user, err := u.userRepo.FindByEmail(ctx, request.Email)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, domain.ErrNotFound) {
 			return "", domain.ErrUnauthorized
 		}
 

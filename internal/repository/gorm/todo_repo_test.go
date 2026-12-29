@@ -26,10 +26,10 @@ const (
 
 var (
 	qInsertTodo       = `INSERT INTO "todos" .*RETURNING "id"`
-	qUpdateTodo       = `UPDATE "todos" SET .*"user_id"=\$1.*"title"=\$2.*"description"=\$3.*"completed"=\$4.*"updated_at"=\$5.*"id" = \$6`
-	qSelectTodoByID   = `SELECT \* FROM "todos" WHERE .*"todos"\."id" = \$1.*deleted_at.*IS NULL.*LIMIT \$2`
-	qSoftDeleteTodo   = `UPDATE "todos" SET "deleted_at"=\$1 WHERE "todos"\."id" = \$2 AND "todos"\."deleted_at" IS NULL`
-	qHardDeleteTodo   = `DELETE FROM "todos" WHERE "todos"\."id" = \$1`
+	qUpdateTodo       = `UPDATE "todos" SET "title"=\$1.*"description"=\$2.*"completed"=\$3.*"updated_at"=\$4.*user_id = \$5.*"id" = \$6`
+	qSelectTodoByID   = `SELECT \* FROM "todos" WHERE .*user_id = \$1.*"todos"\."id" = \$2.*deleted_at.*IS NULL.*LIMIT \$3`
+	qSoftDeleteTodo   = `UPDATE "todos" SET "deleted_at"=\$1 WHERE .*user_id = \$2.*"todos"\."id" = \$3.*deleted_at.*IS NULL`
+	qHardDeleteTodo   = `DELETE FROM "todos" WHERE .*user_id = \$1.*"todos"\."id" = \$2`
 	qCountTodosByUser = `SELECT count\(\*\) FROM "todos" WHERE .*user_id = \$1.*LOWER\(title\) LIKE \$2.*LOWER\(description\) LIKE \$3.*deleted_at.*IS NULL`
 	qListTodosByUser  = `SELECT \* FROM "todos" WHERE .*user_id = \$1.*LOWER\(title\) LIKE \$2.*LOWER\(description\) LIKE \$3.*deleted_at.*IS NULL ORDER BY title ASC LIMIT \$4 OFFSET \$5`
 )
@@ -154,7 +154,7 @@ func TestUpdateTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qUpdateTodo).
-					WithArgs(d.Input.UserID, d.Input.Title, d.Input.Description, *d.Input.Completed, sqlmock.AnyArg(), d.Input.ID).
+					WithArgs(d.Input.Title, d.Input.Description, *d.Input.Completed, sqlmock.AnyArg(), d.Input.UserID, d.Input.ID).
 					WillReturnResult(sqlmock.NewResult(1, 1))
 				d.Mock.ExpectCommit()
 			},
@@ -177,7 +177,7 @@ func TestUpdateTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qUpdateTodo).
-					WithArgs(d.Input.UserID, d.Input.Title, d.Input.Description, *d.Input.Completed, sqlmock.AnyArg(), d.Input.ID).
+					WithArgs(d.Input.Title, d.Input.Description, *d.Input.Completed, sqlmock.AnyArg(), d.Input.UserID, d.Input.ID).
 					WillReturnError(constant.ErrExpectedError)
 				d.Mock.ExpectRollback()
 			},
@@ -191,7 +191,7 @@ func TestUpdateTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qUpdateTodo).
-					WithArgs(d.Input.UserID, d.Input.Title, d.Input.Description, *d.Input.Completed, sqlmock.AnyArg(), d.Input.ID).
+					WithArgs(d.Input.Title, d.Input.Description, *d.Input.Completed, sqlmock.AnyArg(), d.Input.UserID, d.Input.ID).
 					WillReturnResult(sqlmock.NewResult(1, 1))
 				d.Mock.ExpectCommit().WillReturnError(constant.ErrExpectedError)
 				d.Mock.ExpectRollback()
@@ -214,12 +214,12 @@ func TestFindByIDTodo(t *testing.T) {
 			Name: "success find",
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectQuery(qSelectTodoByID).
-					WithArgs(d.Input.ID, 1).
+					WithArgs(testTodoUserID, d.Input.ID, 1).
 					WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "title", "description", "completed"}).
 						AddRow(d.Input.ID, d.Input.UserID, d.Input.Title, d.Input.Description, *d.Input.Completed))
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				_, err := d.Repo.FindByID(ctx, int64(d.Input.ID))
+				_, err := d.Repo.FindByID(ctx, int64(d.Input.ID), testTodoUserID)
 				return err
 			},
 		},
@@ -227,11 +227,11 @@ func TestFindByIDTodo(t *testing.T) {
 			Name: "failed to find",
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectQuery(qSelectTodoByID).
-					WithArgs(d.Input.ID, 1).
+					WithArgs(testTodoUserID, d.Input.ID, 1).
 					WillReturnError(constant.ErrExpectedError)
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				_, err := d.Repo.FindByID(ctx, int64(d.Input.ID))
+				_, err := d.Repo.FindByID(ctx, int64(d.Input.ID), testTodoUserID)
 				return err
 			},
 			WantErr: constant.ErrExpectedError,
@@ -250,12 +250,12 @@ func TestDeleteTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qSoftDeleteTodo).
-					WithArgs(sqlmock.AnyArg(), testTodoID).
+					WithArgs(sqlmock.AnyArg(), testTodoUserID, testTodoID).
 					WillReturnResult(sqlmock.NewResult(1, 1))
 				d.Mock.ExpectCommit()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.Delete(ctx, int64(testTodoID))
+				return d.Repo.Delete(ctx, int64(testTodoID), testTodoUserID)
 			},
 		},
 		{
@@ -264,7 +264,7 @@ func TestDeleteTodo(t *testing.T) {
 				d.Mock.ExpectBegin().WillReturnError(constant.ErrExpectedError)
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.Delete(ctx, int64(testTodoID))
+				return d.Repo.Delete(ctx, int64(testTodoID), testTodoUserID)
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -273,12 +273,12 @@ func TestDeleteTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qSoftDeleteTodo).
-					WithArgs(sqlmock.AnyArg(), testTodoID).
+					WithArgs(sqlmock.AnyArg(), testTodoUserID, testTodoID).
 					WillReturnError(constant.ErrExpectedError)
 				d.Mock.ExpectRollback()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.Delete(ctx, int64(testTodoID))
+				return d.Repo.Delete(ctx, int64(testTodoID), testTodoUserID)
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -287,13 +287,13 @@ func TestDeleteTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qSoftDeleteTodo).
-					WithArgs(sqlmock.AnyArg(), testTodoID).
+					WithArgs(sqlmock.AnyArg(), testTodoUserID, testTodoID).
 					WillReturnResult(sqlmock.NewResult(1, 1))
 				d.Mock.ExpectCommit().WillReturnError(constant.ErrExpectedError)
 				d.Mock.ExpectRollback()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.Delete(ctx, int64(testTodoID))
+				return d.Repo.Delete(ctx, int64(testTodoID), testTodoUserID)
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -311,12 +311,12 @@ func TestHardDeleteTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qHardDeleteTodo).
-					WithArgs(testTodoID).
+					WithArgs(testTodoUserID, testTodoID).
 					WillReturnResult(sqlmock.NewResult(1, 1))
 				d.Mock.ExpectCommit()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.HardDelete(ctx, int64(testTodoID))
+				return d.Repo.HardDelete(ctx, int64(testTodoID), testTodoUserID)
 			},
 		},
 		{
@@ -325,7 +325,7 @@ func TestHardDeleteTodo(t *testing.T) {
 				d.Mock.ExpectBegin().WillReturnError(constant.ErrExpectedError)
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.HardDelete(ctx, int64(testTodoID))
+				return d.Repo.HardDelete(ctx, int64(testTodoID), testTodoUserID)
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -334,12 +334,12 @@ func TestHardDeleteTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qHardDeleteTodo).
-					WithArgs(testTodoID).
+					WithArgs(testTodoUserID, testTodoID).
 					WillReturnError(constant.ErrExpectedError)
 				d.Mock.ExpectRollback()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.HardDelete(ctx, int64(testTodoID))
+				return d.Repo.HardDelete(ctx, int64(testTodoID), testTodoUserID)
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -348,13 +348,13 @@ func TestHardDeleteTodo(t *testing.T) {
 			Setup: func(d *todoDeps) {
 				d.Mock.ExpectBegin()
 				d.Mock.ExpectExec(qHardDeleteTodo).
-					WithArgs(testTodoID).
+					WithArgs(testTodoUserID, testTodoID).
 					WillReturnResult(sqlmock.NewResult(1, 1))
 				d.Mock.ExpectCommit().WillReturnError(constant.ErrExpectedError)
 				d.Mock.ExpectRollback()
 			},
 			Exec: func(ctx context.Context, d *todoDeps) error {
-				return d.Repo.HardDelete(ctx, int64(testTodoID))
+				return d.Repo.HardDelete(ctx, int64(testTodoID), testTodoUserID)
 			},
 			WantErr: constant.ErrExpectedError,
 		},

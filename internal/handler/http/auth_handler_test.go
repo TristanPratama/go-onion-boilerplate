@@ -89,7 +89,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
 				require.NoError(t, err)
-				require.Equal(t, http.StatusBadRequest, d.httpCode)
+				require.Equal(t, http.StatusInternalServerError, d.httpCode)
 			},
 		},
 	}, newAuthHandlerDeps)

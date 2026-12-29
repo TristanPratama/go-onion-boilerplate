@@ -13,7 +13,6 @@ import (
 
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"gorm.io/gorm"
 )
 
 type userHandlerDeps struct {
@@ -77,8 +76,8 @@ func TestUserHandler_Create(t *testing.T) {
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
 				require.NoError(t, err)
-				require.Equal(t, http.StatusBadRequest, d.httpCode)
-				require.Equal(t, "Failed to retrieve data", d.resp.Message)
+				require.Equal(t, http.StatusInternalServerError, d.httpCode)
+				require.Equal(t, "internal server error", d.resp.Message)
 			},
 		},
 		{
@@ -248,7 +247,7 @@ func TestUserHandler_List(t *testing.T) {
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
 				require.NoError(t, err)
 				require.Equal(t, http.StatusInternalServerError, d.httpCode)
-				require.Equal(t, "Failed to get users", d.resp.Message)
+				require.Equal(t, "internal server error", d.resp.Message)
 			},
 		},
 		{
@@ -290,7 +289,7 @@ func TestUserHandler_Delete(t *testing.T) {
 		{
 			Name: "error-usecase",
 			Setup: func(d *userHandlerDeps) {
-				d.userUC.On("Delete", mock.Anything, int64(1)).Return(gorm.ErrRecordNotFound).Once()
+				d.userUC.On("Delete", mock.Anything, int64(1)).Return(domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
@@ -358,7 +357,7 @@ func TestUserHandler_FindAll(t *testing.T) {
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
 				require.NoError(t, err)
 				require.Equal(t, http.StatusInternalServerError, d.httpCode)
-				require.Equal(t, "Failed to get users", d.resp.Message)
+				require.Equal(t, "internal server error", d.resp.Message)
 			},
 		},
 	}, newUserHandlerDeps)
@@ -393,7 +392,7 @@ func TestUserHandler_GetByID(t *testing.T) {
 			Name: "error-usecase",
 			Setup: func(d *userHandlerDeps) {
 				d.userUC.On("GetByID", mock.Anything, int64(1)).
-					Return(nil, gorm.ErrRecordNotFound).Once()
+					Return(nil, domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)

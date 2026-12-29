@@ -21,12 +21,12 @@ func (r *todoRepo) Create(ctx context.Context, todo *domain.Todo) (*domain.Todo,
 }
 
 func (r *todoRepo) Update(ctx context.Context, todo *domain.Todo) error {
-	return r.db.WithContext(ctx).Updates(todo).Error
+	return changed(r.db.WithContext(ctx).Where("user_id = ?", todo.UserID).Omit("UserID", "User").Updates(todo))
 }
 
-func (r *todoRepo) FindByID(ctx context.Context, id int64) (*domain.Todo, error) {
+func (r *todoRepo) FindByID(ctx context.Context, id int64, owner uint64) (*domain.Todo, error) {
 	todo := &domain.Todo{}
-	return todo, r.db.WithContext(ctx).First(todo, id).Error
+	return todo, translate(r.db.WithContext(ctx).Where("user_id = ?", owner).First(todo, id).Error)
 }
 
 func (r *todoRepo) ListByUserID(ctx context.Context, userID int64, pg *domain.Pagination) (*domain.PaginationResult, error) {
@@ -45,10 +45,10 @@ func (r *todoRepo) ListByUserID(ctx context.Context, userID int64, pg *domain.Pa
 	return persistence.Paginate(query, pg, &todos)
 }
 
-func (r *todoRepo) Delete(ctx context.Context, id int64) error {
-	return r.db.WithContext(ctx).Delete(&domain.Todo{}, id).Error
+func (r *todoRepo) Delete(ctx context.Context, id int64, owner uint64) error {
+	return changed(r.db.WithContext(ctx).Where("user_id = ?", owner).Delete(&domain.Todo{}, id))
 }
 
-func (r *todoRepo) HardDelete(ctx context.Context, id int64) error {
-	return r.db.WithContext(ctx).Unscoped().Delete(&domain.Todo{}, id).Error
+func (r *todoRepo) HardDelete(ctx context.Context, id int64, owner uint64) error {
+	return changed(r.db.WithContext(ctx).Unscoped().Where("user_id = ?", owner).Delete(&domain.Todo{}, id))
 }

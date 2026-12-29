@@ -302,9 +302,9 @@ func FormatValidationError(err error, trans ut.Translator) []ValidationError {
 	result := make([]ValidationError, len(ve))
 	for i, fe := range ve {
 		result[i] = ValidationError{
-			Field:   fe.Field(),
-			Tag:     fe.Tag(),
-			Value:   fe.Value(),
+			Field: fe.Field(),
+			Tag:   fe.Tag(),
+
 			Message: fe.Translate(trans),
 		}
 	}

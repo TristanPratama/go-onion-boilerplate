@@ -5,7 +5,6 @@ import (
 	"go-onion-boilerplate/internal/transport/request"
 	"go-onion-boilerplate/pkg/logger"
 	"go-onion-boilerplate/pkg/utils"
-	"go-onion-boilerplate/pkg/utils/constant"
 
 	"github.com/gin-gonic/gin"
 )
@@ -57,7 +56,7 @@ func (h *UserHandler) List(c *gin.Context) {
 		query.Order,
 	)
 	if err != nil {
-		utils.ResponseInternalServerError(c, "Failed to get users")
+		respondError(c, err)
 		return
 	}
 
@@ -80,7 +79,7 @@ func (h *UserHandler) List(c *gin.Context) {
 func (h *UserHandler) FindAll(c *gin.Context) {
 	users, err := h.UserUC.FindAll(c.Request.Context())
 	if err != nil {
-		utils.ResponseInternalServerError(c, "Failed to get users")
+		respondError(c, err)
 		return
 	}
 
@@ -111,7 +110,7 @@ func (h *UserHandler) Create(c *gin.Context) {
 	user := &domain.User{Email: req.Email, Password: req.Password}
 	created, err := h.UserUC.Create(c.Request.Context(), user)
 	if err != nil {
-		utils.ResponseBadRequest(c, constant.MsgFailedToRetrieveData, err.Error())
+		respondError(c, err)
 		return
 	}
 
@@ -153,7 +152,7 @@ func (h *UserHandler) Update(c *gin.Context) {
 
 	user := &domain.User{ID: uint64(reqUri.ID), Email: req.Email, Password: req.Password}
 	if err := h.UserUC.Update(c.Request.Context(), user); err != nil {
-		utils.ResponseInternalServerError(c, constant.MsgFailedToRetrieveData+" : "+err.Error())
+		respondError(c, err)
 		return
 	}
 
@@ -182,7 +181,7 @@ func (h *UserHandler) Delete(c *gin.Context) {
 	}
 
 	if err := h.UserUC.Delete(c.Request.Context(), reqUri.ID); err != nil {
-		utils.ResponseNotFound(c, err.Error())
+		respondError(c, err)
 		return
 	}
 
@@ -210,7 +209,7 @@ func (h *UserHandler) GetByID(c *gin.Context) {
 
 	user, err := h.UserUC.GetByID(c.Request.Context(), int64(reqUri.ID))
 	if err != nil {
-		utils.ResponseNotFound(c, err.Error())
+		respondError(c, err)
 		return
 	}
 

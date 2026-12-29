@@ -24,17 +24,17 @@ type Todo struct {
 type TodoRepository interface {
 	Create(ctx context.Context, Todo *Todo) (*Todo, error)
 	Update(ctx context.Context, Todo *Todo) error
-	FindByID(ctx context.Context, id int64) (*Todo, error)
+	FindByID(ctx context.Context, id int64, owner uint64) (*Todo, error)
 	ListByUserID(ctx context.Context, userID int64, pg *Pagination) (*PaginationResult, error)
-	Delete(ctx context.Context, id int64) error
-	HardDelete(ctx context.Context, id int64) error
+	Delete(ctx context.Context, id int64, owner uint64) error
+	HardDelete(ctx context.Context, id int64, owner uint64) error
 }
 
 // Use case contract for to-do items
 type TodoUsecase interface {
 	Create(ctx context.Context, todo *Todo) (*Todo, error)
 	Update(ctx context.Context, todo *Todo) error
-	Delete(ctx context.Context, id int64) error
-	GetByID(ctx context.Context, id int64) (*Todo, error)
+	Delete(ctx context.Context, id int64, owner uint64) error
+	GetByID(ctx context.Context, id int64, owner uint64) (*Todo, error)
 	FindByUserID(ctx context.Context, id int64, page int, limit int, keyword, sort, order string) (*PaginationResult, error)
 }

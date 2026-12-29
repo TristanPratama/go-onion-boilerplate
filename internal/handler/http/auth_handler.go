@@ -43,7 +43,7 @@ func (h *AuthHandler) SignUp(c *gin.Context) {
 		return
 	}
 
-	if err := h.AuthUC.SignUp(c.Request.Context(), &req); err != nil {
+	if err := h.AuthUC.SignUp(c.Request.Context(), &domain.SignUpInput{Email: req.Email, Password: req.Password}); err != nil {
 		respondError(c, err)
 		return
 	}
@@ -71,7 +71,7 @@ func (h *AuthHandler) SignIn(c *gin.Context) {
 		return
 	}
 
-	token, err := h.AuthUC.SignIn(c.Request.Context(), &req)
+	token, err := h.AuthUC.SignIn(c.Request.Context(), &domain.SignInInput{Email: req.Email, Password: req.Password})
 	if err != nil {
 		respondError(c, err)
 		return

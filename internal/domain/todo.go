@@ -3,21 +3,19 @@ package domain
 import (
 	"context"
 	"time"
-
-	"gorm.io/gorm"
 )
 
 // To-do item entity (domain model)
 type Todo struct {
-	ID          uint64         `gorm:"primaryKey;autoIncrement;column:id" json:"id" example:"1"`
-	UserID      uint64         `gorm:"column:user_id;index" json:"user_id" example:"1"`
-	Title       string         `gorm:"column:title" json:"title" example:"Buy groceries"`
-	Description string         `gorm:"column:description" json:"description" example:"Need to buy milk and eggs"`
-	Completed   *bool          `gorm:"column:completed" json:"completed" example:"false"`
-	CreatedAt   time.Time      `gorm:"column:created_at" json:"created_at" example:"2024-01-01T00:00:00Z"`
-	UpdatedAt   time.Time      `gorm:"column:updated_at" json:"updated_at" example:"2024-01-01T00:00:00Z"`
-	DeletedAt   gorm.DeletedAt `gorm:"column:deleted_at;index" json:"deleted_at,omitempty" swaggertype:"string" example:"2024-01-01T00:00:00Z"`
-	User        *User          `gorm:"foreignKey:UserID;references:ID" json:"user,omitempty"`
+	ID          uint64     `json:"id" example:"1"`
+	UserID      uint64     `json:"user_id" example:"1"`
+	Title       string     `json:"title" example:"Buy groceries"`
+	Description string     `json:"description" example:"Need to buy milk and eggs"`
+	Completed   *bool      `json:"completed" example:"false"`
+	CreatedAt   time.Time  `json:"created_at" example:"2024-01-01T00:00:00Z"`
+	UpdatedAt   time.Time  `json:"updated_at" example:"2024-01-01T00:00:00Z"`
+	DeletedAt   *time.Time `json:"deleted_at" swaggertype:"string" example:"2024-01-01T00:00:00Z"`
+	User        *User      `json:"user,omitempty"`
 }
 
 // Repository contract for to-do items

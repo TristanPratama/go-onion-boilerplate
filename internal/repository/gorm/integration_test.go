@@ -53,7 +53,7 @@ func TestPostgresInvariants(t *testing.T) {
 	migrate("000003_harden.up")
 	users := repo.NewUserRepo(db)
 	todos := repo.NewTodoRepo(db)
-	auth := usecase.NewAuthUsecase(users, nil, crypto.NewHashService(), nil)
+	auth := usecase.NewAuthUsecase(users, crypto.NewHashService(), nil)
 	router := gin.New()
 	router.POST("/", h.NewAuthHandler(auth, utils.NewBinder(utils.NewValidator()), nil).SignUp)
 	var wg sync.WaitGroup

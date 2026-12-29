@@ -47,7 +47,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *authHandlerDeps) {
-				d.authUC.On("SignUp", mock.Anything, mock.MatchedBy(func(r *request.SignUpReq) bool {
+				d.authUC.On("SignUp", mock.Anything, mock.MatchedBy(func(r *domain.SignUpInput) bool {
 					return r != nil && r.Email == newReq().Email && r.Password == newReq().Password
 				})).Return(nil).Once()
 			},
@@ -79,7 +79,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 		{
 			Name: "error-usecase",
 			Setup: func(d *authHandlerDeps) {
-				d.authUC.On("SignUp", mock.Anything, mock.AnythingOfType("*request.SignUpReq")).
+				d.authUC.On("SignUp", mock.Anything, mock.AnythingOfType("*domain.SignUpInput")).
 					Return(errors.New("unexpected error")).Once()
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
@@ -109,7 +109,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 		{
 			Name: "success",
 			Setup: func(d *authHandlerDeps) {
-				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *request.SignInReq) bool {
+				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *domain.SignInInput) bool {
 					return r != nil && r.Email == newReq().Email && r.Password == newReq().Password
 				})).Return("accessToken", nil).Once()
 			},
@@ -145,7 +145,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 		{
 			Name: "error-usecase",
 			Setup: func(d *authHandlerDeps) {
-				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *request.SignInReq) bool {
+				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *domain.SignInInput) bool {
 					return r != nil && r.Email == newReq().Email && r.Password == newReq().Password
 				})).Return("", errors.New("unexpected error")).Once()
 			},
@@ -162,7 +162,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 		{
 			Name: "error-invalid-password",
 			Setup: func(d *authHandlerDeps) {
-				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *request.SignInReq) bool {
+				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *domain.SignInInput) bool {
 					return r != nil && r.Email == newReq().Email && r.Password == newReq().Password
 				})).Return("", domain.ErrUnauthorized).Once()
 			},

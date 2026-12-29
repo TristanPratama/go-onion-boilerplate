@@ -5,19 +5,24 @@ import (
 	"encoding/json"
 	"fmt"
 	"go-onion-boilerplate/internal/domain"
-	"go-onion-boilerplate/internal/repository/redis"
+
 	"go-onion-boilerplate/pkg/crypto"
 	"go-onion-boilerplate/pkg/utils/constant"
 	"time"
 )
 
+type UserCache interface {
+	Get(context.Context, string) (string, error)
+	Set(context.Context, string, string, time.Duration) error
+	Delete(context.Context, string) error
+}
 type userUsecase struct {
 	userRepo domain.UserRepository
-	cache    redis.RedisCache
+	cache    UserCache
 	crypto   crypto.HashService
 }
 
-func NewUserUsecase(userRepo domain.UserRepository, cache redis.RedisCache, crypto crypto.HashService) *userUsecase {
+func NewUserUsecase(userRepo domain.UserRepository, cache UserCache, crypto crypto.HashService) *userUsecase {
 	return &userUsecase{
 		userRepo: userRepo,
 		cache:    cache,

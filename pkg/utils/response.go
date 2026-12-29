@@ -12,17 +12,23 @@ import (
 	ut "github.com/go-playground/universal-translator"
 	"github.com/go-playground/validator/v10"
 
-	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/pkg/utils/constant"
 )
 
+type MetaData struct {
+	CurrentPage int64 `json:"current_page"`
+	PerPage     int64 `json:"per_page"`
+	TotalPages  int64 `json:"total_pages"`
+	TotalCount  int64 `json:"total_count"`
+}
+
 // Response is the base response structure (for internal use)
 type Response struct {
-	Status  int              `json:"status"`
-	Message string           `json:"message"`
-	Data    interface{}      `json:"data,omitempty"`
-	Errors  interface{}      `json:"errors,omitempty"`
-	Meta    *domain.MetaData `json:"meta,omitempty"`
+	Status  int         `json:"status"`
+	Message string      `json:"message"`
+	Data    interface{} `json:"data,omitempty"`
+	Errors  interface{} `json:"errors,omitempty"`
+	Meta    *MetaData   `json:"meta,omitempty"`
 }
 
 type ValidationError struct {
@@ -47,7 +53,7 @@ func getDefaultMessage(message string, defaultErr error) string {
 	return message
 }
 
-func sendResponse(c *gin.Context, statusCode int, message string, data interface{}, errors interface{}, meta *domain.MetaData) {
+func sendResponse(c *gin.Context, statusCode int, message string, data interface{}, errors interface{}, meta *MetaData) {
 	if statusCode >= 400 {
 		message = sanitizeClientErrorString(message)
 		errors = sanitizeClientErrors(errors)
@@ -145,7 +151,7 @@ func ResponseNoContent(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-func ResponsePagination(c *gin.Context, data interface{}, meta *domain.MetaData) {
+func ResponsePagination(c *gin.Context, data interface{}, meta *MetaData) {
 	sendResponse(c, http.StatusOK, "success", data, nil, meta)
 }
 

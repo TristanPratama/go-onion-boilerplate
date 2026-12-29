@@ -4,29 +4,28 @@ import (
 	"context"
 	"errors"
 	"go-onion-boilerplate/internal/domain"
-	"go-onion-boilerplate/internal/repository/redis"
-	"go-onion-boilerplate/internal/transport/request"
+
 	"go-onion-boilerplate/pkg/crypto"
 	"go-onion-boilerplate/pkg/jwt"
 )
 
 type authUsecase struct {
 	userRepo domain.UserRepository
-	cache    redis.RedisCache
-	crypto   crypto.HashService
-	jwtSvc   jwt.JWTService
+
+	crypto crypto.HashService
+	jwtSvc jwt.JWTService
 }
 
-func NewAuthUsecase(userRepo domain.UserRepository, cache redis.RedisCache, crypto crypto.HashService, jwtSvc jwt.JWTService) *authUsecase {
+func NewAuthUsecase(userRepo domain.UserRepository, crypto crypto.HashService, jwtSvc jwt.JWTService) *authUsecase {
 	return &authUsecase{
 		userRepo: userRepo,
-		cache:    cache,
-		crypto:   crypto,
-		jwtSvc:   jwtSvc,
+
+		crypto: crypto,
+		jwtSvc: jwtSvc,
 	}
 }
 
-func (u *authUsecase) SignUp(ctx context.Context, request *request.SignUpReq) error {
+func (u *authUsecase) SignUp(ctx context.Context, request *domain.SignUpInput) error {
 	existingUser, err := u.userRepo.FindByEmail(ctx, request.Email)
 	if err != nil && !errors.Is(err, domain.ErrNotFound) {
 		return err
@@ -52,7 +51,7 @@ func (u *authUsecase) SignUp(ctx context.Context, request *request.SignUpReq) er
 	return nil
 }
 
-func (u *authUsecase) SignIn(ctx context.Context, request *request.SignInReq) (string, error) {
+func (u *authUsecase) SignIn(ctx context.Context, request *domain.SignInInput) (string, error) {
 	user, err := u.userRepo.FindByEmail(ctx, request.Email)
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {

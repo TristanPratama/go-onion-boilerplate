@@ -60,7 +60,7 @@ func (h *UserHandler) List(c *gin.Context) {
 		return
 	}
 
-	utils.ResponsePagination(c, result.Data, result.Meta)
+	utils.ResponsePagination(c, result.Data, (*utils.MetaData)(result.Meta))
 
 }
 

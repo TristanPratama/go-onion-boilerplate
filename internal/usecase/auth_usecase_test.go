@@ -7,7 +7,7 @@ import (
 
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/mocks"
-	"go-onion-boilerplate/internal/transport/request"
+
 	"go-onion-boilerplate/internal/usecase"
 	"go-onion-boilerplate/pkg/utils"
 	"go-onion-boilerplate/pkg/utils/constant"
@@ -17,26 +17,26 @@ import (
 
 type authDeps struct {
 	userRepo *mocks.UserRepository
-	cache    *mocks.RedisCache
-	hashSvc  *mocks.HashService
-	jwtSvc   *mocks.JWTService
+
+	hashSvc *mocks.HashService
+	jwtSvc  *mocks.JWTService
 }
 
 func newAuthDeps(t *testing.T) *authDeps {
 	t.Helper()
 	return &authDeps{
 		userRepo: mocks.NewUserRepository(t),
-		cache:    mocks.NewRedisCache(t),
-		hashSvc:  mocks.NewHashService(t),
-		jwtSvc:   mocks.NewJWTService(t),
+
+		hashSvc: mocks.NewHashService(t),
+		jwtSvc:  mocks.NewJWTService(t),
 	}
 }
 
 func TestAuthUsecase_SignUp(t *testing.T) {
 	t.Parallel()
 
-	newReq := func() *request.SignUpReq {
-		return &request.SignUpReq{
+	newReq := func() *domain.SignUpInput {
+		return &domain.SignUpInput{
 			Email:    "sample@mail.com",
 			Password: "12345678",
 		}
@@ -53,7 +53,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 				})).Return(&domain.User{ID: 1, Email: newReq().Email, Password: "hashed"}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				return usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
+				return usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
 			},
 		},
 		{
@@ -62,7 +62,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return(&domain.User{ID: 1, Email: newReq().Email}, nil).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				return usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
+				return usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
 			},
 			WantErrContains: "already exists",
 		},
@@ -72,7 +72,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				return usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
+				return usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -83,7 +83,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 				d.hashSvc.On("CreatePasswordHash", mock.Anything, newReq().Password).Return("", constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				return usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
+				return usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -95,7 +95,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 				d.userRepo.On("Create", mock.Anything, mock.AnythingOfType("*domain.User")).Return((*domain.User)(nil), constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				return usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
+				return usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignUp(ctx, newReq())
 			},
 			WantErr: constant.ErrExpectedError,
 		},
@@ -113,8 +113,8 @@ func TestAuthUC_SignIn(t *testing.T) {
 		UpdatedAt: time.Now(),
 	}
 
-	newReq := func() *request.SignInReq {
-		return &request.SignInReq{
+	newReq := func() *domain.SignInInput {
+		return &domain.SignInInput{
 			Email:    "sample@mail.com",
 			Password: "12345678",
 		}
@@ -129,7 +129,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 				d.jwtSvc.On("GenerateToken", mock.Anything, mockUser.ID, mockUser.Email).Return("accessToken", nil).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
 				return err
 			},
 		},
@@ -140,7 +140,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 				d.hashSvc.On("ValidatePassword", mock.Anything, mockUser.Password, newReq().Password).Return(false).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
 				return err
 			},
 			WantErrContains: "invalid credentials",
@@ -151,7 +151,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
 				return err
 			},
 			WantErr: constant.ErrExpectedError,
@@ -164,7 +164,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 				d.jwtSvc.On("GenerateToken", mock.Anything, mockUser.ID, mockUser.Email).Return("", constant.ErrExpectedError).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
 				return err
 			},
 			WantErr: constant.ErrExpectedError,
@@ -175,7 +175,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 				d.userRepo.On("FindByEmail", mock.Anything, newReq().Email).Return((*domain.User)(nil), domain.ErrNotFound).Once()
 			},
 			Exec: func(ctx context.Context, d *authDeps) error {
-				_, err := usecase.NewAuthUsecase(d.userRepo, d.cache, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
+				_, err := usecase.NewAuthUsecase(d.userRepo, d.hashSvc, d.jwtSvc).SignIn(ctx, newReq())
 				return err
 			},
 			WantErrContains: "invalid credentials",

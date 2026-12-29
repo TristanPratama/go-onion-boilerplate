@@ -24,3 +24,9 @@ Todo reads and mutations to the authenticated owner. Account details are
 self-only and directory examples require development mode. The local isolated
 PostgreSQL test exercises concurrent signup, unique violation translation,
 soft deletion, ownership, explicit false updates and migration reversal.
+
+## 3. Dependency boundaries
+
+Auth accepts domain inputs. The user usecase owns its cache contract.
+HTTP pagination metadata and GORM models live outside the domain.
+Go tests passed with TEST_DATABASE_URL enabled after the conversion.

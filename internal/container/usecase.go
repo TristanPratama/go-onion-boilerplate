@@ -18,7 +18,7 @@ func newUsecaseContainer(infra *InfraContainer, services *ServiceContainer) *Use
 	todoRepo := gorm.NewTodoRepo(infra.DB)
 
 	// Use Cases
-	authUC := usecase.NewAuthUsecase(userRepo, services.Cache, services.Crypto, services.JWT)
+	authUC := usecase.NewAuthUsecase(userRepo, services.Crypto, services.JWT)
 	userUC := usecase.NewUserUsecase(userRepo, services.Cache, services.Crypto)
 	todoUC := usecase.NewTodoUsecase(todoRepo)
 

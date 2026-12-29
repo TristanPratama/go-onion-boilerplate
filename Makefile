@@ -10,11 +10,11 @@ migration-create:
 	go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3 create -ext sql -dir internal/database/migration -seq $(name)
 
 migration-up:
-	go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3 -path internal/database/migration -database "$(DATABASE_URL)" up
+	@go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3 -path internal/database/migration -database "$(DATABASE_URL)" up
 
 migration-down:
-	go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3 -path internal/database/migration -database "$(DATABASE_URL)" down 1
-	
+	@go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3 -path internal/database/migration -database "$(DATABASE_URL)" down 1
+
 run:
 	go run ./cmd/app/main.go
 

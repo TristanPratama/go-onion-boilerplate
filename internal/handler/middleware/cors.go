@@ -21,7 +21,7 @@ const (
 	headerExposeHeaders    = "Access-Control-Expose-Headers"
 )
 
-// CORSMiddleware creates a production-ready CORS middleware
+// CORSMiddleware accepts only configured origins and methods.
 func CORSMiddleware(cfg config.HTTP) gin.HandlerFunc {
 	// Pre-compute values for performance
 	allowOrigins := buildLookupMap(cfg.CORSAllowOrigins, nil)

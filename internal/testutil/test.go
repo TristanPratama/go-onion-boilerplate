@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"go-onion-boilerplate/pkg/utils"
 	"net/http/httptest"
-	"sync"
+
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
@@ -18,21 +18,14 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-var ginTestModeOnce sync.Once
-
-func ensureGinTestMode() {
-	ginTestModeOnce.Do(func() {
-		gin.SetMode(gin.TestMode)
-	})
-}
+func init() { gin.SetMode(gin.TestMode) }
 
 // RunJSONHandler runs a Gin handler with a JSON body and returns HTTP status and decoded utils.Response.
 // Optional params map (1st vararg) sets URL route parameters.
 // Optional context map (2nd vararg) sets context values.
-// It also ensures Gin runs in test mode (gin.TestMode) once per test process.
+
 func RunJSONHandler(t *testing.T, method string, path string, payload any, fn func(*gin.Context), optParams ...map[string]any) (int, utils.Response) {
 	t.Helper()
-	ensureGinTestMode()
 
 	b, err := json.Marshal(payload)
 	require.NoError(t, err)

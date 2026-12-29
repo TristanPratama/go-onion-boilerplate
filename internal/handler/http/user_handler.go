@@ -98,7 +98,6 @@ func (h *UserHandler) FindAll(c *gin.Context) {
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Security     JwtToken
-// @Security     CsrfToken
 // @Router       /api/v1/user [post]
 func (h *UserHandler) Create(c *gin.Context) {
 	var req request.CreateUserReq
@@ -130,7 +129,6 @@ func (h *UserHandler) Create(c *gin.Context) {
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Security     JwtToken
-// @Security     CsrfToken
 // @Router       /api/v1/user/{id} [put]
 func (h *UserHandler) Update(c *gin.Context) {
 	var reqUri request.UserIDUri
@@ -171,7 +169,6 @@ func (h *UserHandler) Update(c *gin.Context) {
 // @Failure      404  {object}  response.ErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Security     JwtToken
-// @Security     CsrfToken
 // @Router       /api/v1/user/{id} [delete]
 func (h *UserHandler) Delete(c *gin.Context) {
 	var reqUri request.UserIDUri

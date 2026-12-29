@@ -18,11 +18,6 @@ const docTemplate = `{
     "paths": {
         "/api/v1/signin": {
             "post": {
-                "security": [
-                    {
-                        "CsrfToken": []
-                    }
-                ],
                 "description": "Authenticate user and obtain JWT token",
                 "consumes": [
                     "application/json"
@@ -85,6 +80,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrorResponse"
+                        }
+                    },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
@@ -102,11 +103,6 @@ const docTemplate = `{
         },
         "/api/v1/signup": {
             "post": {
-                "security": [
-                    {
-                        "CsrfToken": []
-                    }
-                ],
                 "description": "Register a new user",
                 "consumes": [
                     "application/json"
@@ -138,6 +134,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
@@ -257,9 +259,6 @@ const docTemplate = `{
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Create a new todo for current user",
@@ -400,9 +399,6 @@ const docTemplate = `{
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Update todo by ID for current user",
@@ -477,9 +473,6 @@ const docTemplate = `{
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Soft delete todo by ID for current user",
@@ -636,9 +629,6 @@ const docTemplate = `{
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Create a new user",
@@ -828,9 +818,6 @@ const docTemplate = `{
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Update user by ID",
@@ -893,9 +880,6 @@ const docTemplate = `{
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Soft delete user by ID",
@@ -1115,8 +1099,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "minLength": 8
+                    "type": "string"
                 }
             }
         },
@@ -1147,8 +1130,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "minLength": 8
+                    "type": "string"
                 }
             }
         },
@@ -1173,8 +1155,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "minLength": 8
+                    "type": "string"
                 }
             }
         },
@@ -1280,12 +1261,12 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "1.0",
+	Version:          "0.2.0",
 	Host:             "127.0.0.1:8081",
 	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "Go Onion Boilerplate",
-	Description:      "API for Go Onion Boilerplate project",
+	Description:      "Bearer API. When CSRF is enabled, include X-CSRF-Token and its cookie on unsafe requests.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

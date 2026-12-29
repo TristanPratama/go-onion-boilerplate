@@ -19,10 +19,14 @@ type ServiceContainer struct {
 func newServiceContainer(infra *InfraContainer) *ServiceContainer {
 	validator := utils.NewValidator()
 
+	var cache redis.RedisCache = redis.NoCache{}
+	if infra.Redis != nil {
+		cache = redis.NewRedisCache(infra.Redis)
+	}
 	return &ServiceContainer{
 		JWT:       jwt.NewJWTService(infra.Config.JWT),
 		Crypto:    crypto.NewHashService(),
-		Cache:     redis.NewRedisCache(infra.Redis),
+		Cache:     cache,
 		Validator: validator,
 		Binder:    utils.NewBinder(validator),
 	}

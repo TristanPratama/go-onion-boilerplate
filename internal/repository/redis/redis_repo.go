@@ -39,3 +39,10 @@ func (r *redisCache) Set(ctx context.Context, key string, value string, ttl time
 func (r *redisCache) Delete(ctx context.Context, key string) error {
 	return r.client.Del(ctx, key).Err()
 }
+
+// NoCache disables user caching in deployments without Redis.
+type NoCache struct{}
+
+func (NoCache) Get(context.Context, string) (string, error)              { return "", redis.Nil }
+func (NoCache) Set(context.Context, string, string, time.Duration) error { return nil }
+func (NoCache) Delete(context.Context, string) error                     { return nil }

@@ -78,7 +78,6 @@ definitions:
       email:
         type: string
       password:
-        minLength: 8
         type: string
     required:
     - email
@@ -100,7 +99,6 @@ definitions:
       email:
         type: string
       password:
-        minLength: 8
         type: string
     required:
     - email
@@ -120,7 +118,6 @@ definitions:
       email:
         type: string
       password:
-        minLength: 8
         type: string
     type: object
   response.ErrorResponse:
@@ -185,10 +182,11 @@ definitions:
 host: 127.0.0.1:8081
 info:
   contact: {}
-  description: API for Go Onion Boilerplate project
+  description: Bearer API. When CSRF is enabled, include X-CSRF-Token and its cookie
+    on unsafe requests.
   termsOfService: http://swagger.io/terms/
   title: Go Onion Boilerplate
-  version: "1.0"
+  version: 0.2.0
 paths:
   /api/v1/signin:
     post:
@@ -225,6 +223,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
         "422":
           description: Unprocessable Entity
           schema:
@@ -233,8 +235,6 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
-      security:
-      - CsrfToken: []
       summary: User Sign In
       tags:
       - auth
@@ -261,6 +261,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
         "422":
           description: Unprocessable Entity
           schema:
@@ -269,8 +273,6 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/response.ErrorResponse'
-      security:
-      - CsrfToken: []
       summary: User Sign Up
       tags:
       - auth
@@ -372,7 +374,6 @@ paths:
             $ref: '#/definitions/response.ErrorResponse'
       security:
       - JwtToken: []
-      - CsrfToken: []
       summary: Create todo
       tags:
       - todos
@@ -412,7 +413,6 @@ paths:
             $ref: '#/definitions/response.ErrorResponse'
       security:
       - JwtToken: []
-      - CsrfToken: []
       summary: Delete todo
       tags:
       - todos
@@ -504,7 +504,6 @@ paths:
             $ref: '#/definitions/response.ErrorResponse'
       security:
       - JwtToken: []
-      - CsrfToken: []
       summary: Update todo
       tags:
       - todos
@@ -606,7 +605,6 @@ paths:
             $ref: '#/definitions/response.ErrorResponse'
       security:
       - JwtToken: []
-      - CsrfToken: []
       summary: Create user
       tags:
       - users
@@ -642,7 +640,6 @@ paths:
             $ref: '#/definitions/response.ErrorResponse'
       security:
       - JwtToken: []
-      - CsrfToken: []
       summary: Delete user
       tags:
       - users
@@ -718,7 +715,6 @@ paths:
             $ref: '#/definitions/response.ErrorResponse'
       security:
       - JwtToken: []
-      - CsrfToken: []
       summary: Update user
       tags:
       - users

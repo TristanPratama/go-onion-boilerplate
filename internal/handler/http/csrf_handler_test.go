@@ -2,6 +2,7 @@ package http_test
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"go-onion-boilerplate/config"
 	delivery "go-onion-boilerplate/internal/handler/http"
@@ -34,10 +35,9 @@ func TestCSRFHandler_GetToken(t *testing.T) {
 			Setup: func(d *csrfHandlerDeps) {
 			},
 			Exec: func(ctx context.Context, d *csrfHandlerDeps) error {
-				gin.SetMode(gin.TestMode)
 
 				router := gin.New()
-				router.Use(middleware.CSRFMiddleware(config.HTTP{CSRFSecret: "32-byte-long-csrf-secret-key!!!"}))
+				router.Use(middleware.CSRFMiddleware(config.HTTP{CSRFSecret: rand.Text() + rand.Text()}))
 				delivery.NewCSRFHandler(router.Group(""))
 
 				rec := httptest.NewRecorder()

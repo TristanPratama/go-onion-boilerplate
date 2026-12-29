@@ -11,11 +11,12 @@ import (
 // NewCache will create new cache instance
 func NewCache(cfg config.Redis) (client *redis.Client, err error) {
 	client = redis.NewClient(&redis.Options{
-		Addr:     cfg.Addr,
+		ContextTimeoutEnabled: true, Addr: cfg.Addr,
 		Password: cfg.Password,
 	})
 
 	if _, err = client.Ping(context.Background()).Result(); err != nil {
+		_ = client.Close()
 		return nil, fmt.Errorf("redis ping: %w", err)
 	}
 

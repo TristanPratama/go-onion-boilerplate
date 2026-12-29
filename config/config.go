@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/ilyakaznacheev/cleanenv"
 	"github.com/subosito/gotenv"
@@ -18,7 +19,7 @@ type (
 		App
 		Log
 		Postgres
-		Redis
+		Redis Redis
 		HTTP
 		JWT
 	}
@@ -48,8 +49,9 @@ type (
 
 	// Redis -.
 	Redis struct {
-		Addr     string `env-required:"true" env:"REDIS_ADDR"`
-		Password string `env-required:"true" env:"REDIS_PASSWORD"`
+		Enabled  bool   `env:"REDIS_ENABLED" env-default:"true"`
+		Addr     string `env:"REDIS_ADDR"`
+		Password string `env:"REDIS_PASSWORD"`
 	}
 
 	// HTTP -.
@@ -135,6 +137,16 @@ func findRootFromDir(startDir string) (string, error) {
 }
 
 func (c Config) validate() error {
+	if c.Redis.Enabled && strings.TrimSpace(c.Redis.Addr) == "" {
+		return fmt.Errorf("REDIS_ADDR required when REDIS_ENABLED=true")
+	}
+	if c.RateLimitEnabled {
+		period, err := time.ParseDuration(c.RateLimitPeriod)
+		if err != nil || period <= 0 || c.RateLimitRequests <= 0 {
+			return fmt.Errorf("invalid RATE_LIMIT_REQUESTS or RATE_LIMIT_PERIOD")
+		}
+	}
+
 	for key, secret := range map[string]string{"JWT_SECRET": c.SecretKey, "CSRF_SECRET": c.CSRFSecret} {
 		distinct := map[byte]bool{}
 		for _, b := range []byte(secret) {

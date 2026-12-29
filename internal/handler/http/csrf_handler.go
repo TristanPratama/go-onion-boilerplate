@@ -4,7 +4,6 @@ import (
 	"go-onion-boilerplate/pkg/utils"
 
 	"github.com/gin-gonic/gin"
-	"github.com/gorilla/csrf"
 )
 
 type CSRFHandler struct{}
@@ -24,7 +23,8 @@ func NewCSRFHandler(r *gin.RouterGroup) {
 // @Success      200 {object} response.SuccessResponse{data=map[string]string{csrf_token=string}}
 // @Router       /csrf-token [get]
 func (h *CSRFHandler) GetToken(c *gin.Context) {
-	token := csrf.Token(c.Request)
+	c.Header("Cache-Control", "no-store")
+	token := c.GetString("csrf_token")
 
 	utils.ResponseSuccess(c, map[string]string{"csrf_token": token})
 }

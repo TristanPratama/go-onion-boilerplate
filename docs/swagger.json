@@ -1,21 +1,16 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "API for Go Onion Boilerplate project",
+        "description": "Bearer API. When CSRF is enabled, include X-CSRF-Token and its cookie on unsafe requests.",
         "title": "Go Onion Boilerplate",
         "termsOfService": "http://swagger.io/terms/",
         "contact": {},
-        "version": "1.0"
+        "version": "0.2.0"
     },
     "host": "127.0.0.1:8081",
     "paths": {
         "/api/v1/signin": {
             "post": {
-                "security": [
-                    {
-                        "CsrfToken": []
-                    }
-                ],
                 "description": "Authenticate user and obtain JWT token",
                 "consumes": [
                     "application/json"
@@ -78,6 +73,12 @@
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrorResponse"
+                        }
+                    },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
@@ -95,11 +96,6 @@
         },
         "/api/v1/signup": {
             "post": {
-                "security": [
-                    {
-                        "CsrfToken": []
-                    }
-                ],
                 "description": "Register a new user",
                 "consumes": [
                     "application/json"
@@ -131,6 +127,12 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
@@ -250,9 +252,6 @@
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Create a new todo for current user",
@@ -393,9 +392,6 @@
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Update todo by ID for current user",
@@ -470,9 +466,6 @@
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Soft delete todo by ID for current user",
@@ -629,9 +622,6 @@
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Create a new user",
@@ -821,9 +811,6 @@
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Update user by ID",
@@ -886,9 +873,6 @@
                 "security": [
                     {
                         "JwtToken": []
-                    },
-                    {
-                        "CsrfToken": []
                     }
                 ],
                 "description": "Soft delete user by ID",
@@ -1108,8 +1092,7 @@
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "minLength": 8
+                    "type": "string"
                 }
             }
         },
@@ -1140,8 +1123,7 @@
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "minLength": 8
+                    "type": "string"
                 }
             }
         },
@@ -1166,8 +1148,7 @@
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "minLength": 8
+                    "type": "string"
                 }
             }
         },

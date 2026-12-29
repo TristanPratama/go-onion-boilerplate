@@ -125,7 +125,6 @@ func (h *TodoHandler) GetByID(c *gin.Context) {
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Security     JwtToken
-// @Security     CsrfToken
 // @Router       /api/v1/todo [post]
 func (h *TodoHandler) Create(c *gin.Context) {
 	userID, ok := helper.GetUserID(c)
@@ -176,7 +175,6 @@ func (h *TodoHandler) Create(c *gin.Context) {
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Security     JwtToken
-// @Security     CsrfToken
 // @Router       /api/v1/todo/{id} [put]
 func (h *TodoHandler) Update(c *gin.Context) {
 	userID, ok := helper.GetUserID(c)
@@ -244,7 +242,6 @@ func (h *TodoHandler) Update(c *gin.Context) {
 // @Failure      422  {object}  response.ValidationErrorResponse
 // @Failure      500  {object}  response.ErrorResponse
 // @Security     JwtToken
-// @Security     CsrfToken
 // @Router       /api/v1/todo/{id} [delete]
 func (h *TodoHandler) Delete(c *gin.Context) {
 	userID, ok := helper.GetUserID(c)

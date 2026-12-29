@@ -78,6 +78,20 @@ func TestAuthHandler_SignUp(t *testing.T) {
 			},
 		},
 		{
+			Name: "email-conflict",
+			Setup: func(d *authHandlerDeps) {
+				d.authUC.On("SignUp", mock.Anything, mock.Anything).Return(domain.ErrConflict).Once()
+			},
+			Exec: func(ctx context.Context, d *authHandlerDeps) error {
+				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", newReq(), h.SignUp)
+				return nil
+			},
+			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
+				require.NoError(t, err)
+				require.Equal(t, http.StatusConflict, d.httpCode)
+			},
+		}, {
 			Name: "error-usecase",
 			Setup: func(d *authHandlerDeps) {
 				d.authUC.On("SignUp", mock.Anything, mock.AnythingOfType("*domain.SignUpInput")).

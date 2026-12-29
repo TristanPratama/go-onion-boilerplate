@@ -34,7 +34,7 @@ func NewAuthHandler(authUC domain.AuthUsecase, b *utils.Binder, l logger.Interfa
 // @Failure      400 {object} response.ErrorResponse
 // @Failure      422 {object} response.ValidationErrorResponse
 // @Failure      500 {object} response.ErrorResponse
-// @Security     CsrfToken
+// @Failure      409 {object} response.ErrorResponse
 // @Router       /api/v1/signup [post]
 func (h *AuthHandler) SignUp(c *gin.Context) {
 	var req request.SignUpReq
@@ -62,7 +62,7 @@ func (h *AuthHandler) SignUp(c *gin.Context) {
 // @Failure      400 {object} response.ErrorResponse
 // @Failure      422 {object} response.ValidationErrorResponse
 // @Failure      500 {object} response.ErrorResponse
-// @Security     CsrfToken
+// @Failure      401 {object} response.ErrorResponse
 // @Router       /api/v1/signin [post]
 func (h *AuthHandler) SignIn(c *gin.Context) {
 	var req request.SignInReq

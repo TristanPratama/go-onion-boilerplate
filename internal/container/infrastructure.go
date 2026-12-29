@@ -21,20 +21,22 @@ type InfraContainer struct {
 }
 
 func newInfraContainer(cfg *config.Config) (*InfraContainer, error) {
-	log := logger.New(cfg.Log.Level)
+	log := logger.New(cfg.Level)
 
-	pgsql, err := postgres.New(cfg.Postgres, cfg.App.Mode, postgres.MaxPoolSize(cfg.Postgres.PoolMax))
+	pgsql, err := postgres.New(cfg.Postgres, cfg.Mode, postgres.MaxPoolSize(cfg.PoolMax))
 	if err != nil {
 		log.Fatal(fmt.Errorf("app - Run - Infra - postgres.New: %w", err))
 		return nil, err
 	}
 
-	redisClient, err := redisCache.NewCache(cfg.Redis)
-	if err != nil {
-		log.Fatal(fmt.Errorf("app - Run - Infra - cache.NewCache: %w", err))
-		return nil, err
+	var redisClient *redis.Client
+	if cfg.Redis.Enabled {
+		redisClient, err = redisCache.NewCache(cfg.Redis)
+		if err != nil {
+			pgsql.Close()
+			return nil, fmt.Errorf("redis initialization: %w", err)
+		}
 	}
-
 	return &InfraContainer{
 		Config: cfg,
 		Logger: log,

@@ -13,8 +13,8 @@ import (
 )
 
 // @title           Go Onion Boilerplate
-// @version         1.0
-// @description     API for Go Onion Boilerplate project
+// @version         0.2.0
+// @description     Bearer API. When CSRF is enabled, include X-CSRF-Token and its cookie on unsafe requests.
 // @termsOfService  http://swagger.io/terms/
 // @host            127.0.0.1:8081
 // @securityDefinitions.apikey JwtToken
@@ -28,7 +28,7 @@ import (
 // @BasePath        /
 func SetupRoutes(deps *container.Container) *gin.Engine {
 	// Set gin mode
-	if deps.Infra.Config.App.Mode == "production" {
+	if deps.Infra.Config.Mode == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
@@ -39,33 +39,30 @@ func SetupRoutes(deps *container.Container) *gin.Engine {
 	router.Use(gzip.Gzip(gzip.DefaultCompression))
 	router.Use(gin.Recovery())
 
+	router.GET("/healthz", func(c *gin.Context) { utils.ResponseSuccessWithMessage(c, "ok", nil) })
+	router.GET("/readyz", readiness(deps.Infra))
 	// CORS middleware
-	if deps.Infra.Config.HTTP.CORSEnabled {
+	if deps.Infra.Config.CORSEnabled {
 		router.Use(middleware.CORSMiddleware(deps.Infra.Config.HTTP))
 	}
 
 	// Rate limiting with Redis (distributed)
-	if deps.Infra.Config.HTTP.RateLimitEnabled {
+	if deps.Infra.Config.RateLimitEnabled {
 		router.Use(middleware.SetupRateLimiter(deps.Infra.Redis, deps.Infra.Config.HTTP))
 	}
 
-	router.Use(middleware.BodyLimit(deps.Infra.Config.HTTP.BodyLimit))
+	router.Use(middleware.BodyLimit(deps.Infra.Config.BodyLimit))
 	// CSRF Protection
-	if deps.Infra.Config.HTTP.CSRFEnabled {
+	if deps.Infra.Config.CSRFEnabled {
 		router.Use(middleware.CSRFMiddleware(deps.Infra.Config.HTTP))
 
 		// CSRF token handler for non-API routes (if any)
 		httpHandler.NewCSRFHandler(router.Group(""))
 	}
 
-	if deps.Infra.Config.App.Mode == "development" {
+	if deps.Infra.Config.Mode == "development" {
 		router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	}
-	// Health check
-	router.GET("/healthz", func(c *gin.Context) {
-		utils.ResponseSuccessWithMessage(c, "ok", nil)
-	})
-
 	// API v1 routes
 	v1 := router.Group("/api/v1")
 	{
@@ -97,7 +94,7 @@ func setupAuthRoutes(v1 *gin.RouterGroup, deps *container.Container) {
 func setupUserRoutes(v1 *gin.RouterGroup, deps *container.Container) {
 	users := v1.Group("/user")
 
-	if deps.Infra.Config.App.Mode == "development" {
+	if deps.Infra.Config.Mode == "development" {
 		users.GET("/all", deps.HTTP.UserHandler.FindAll)
 		users.GET("", deps.HTTP.UserHandler.List)
 		users.POST("", deps.HTTP.UserHandler.Create)

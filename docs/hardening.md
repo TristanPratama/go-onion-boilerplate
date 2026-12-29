@@ -39,3 +39,26 @@ and a non-root image build. Move test-only database helpers out of production
 imports. Local Docker Compose binds services to loopback. Migration rollback
 now reverts one step. The initial vulnerability scan flagged Go 1.26.4 and
 dependencies, prompting the patched toolchain and module updates.
+
+## 5. Operations and documentation
+
+Use the README instructions in a fresh working directory. With generated
+credentials, all 33 configuration keys matched the example. Both Compose services passed health checks, all three migrations
+applied and make run served /readyz with HTTP 200. The image ran as
+65532:65532 and included the executable and CA bundle without source files.
+Container checks returned 200 from /readyz with Redis enabled and disabled,
+201 at signup and 200 at signin. An empty CSRF_SECRET prevented startup.
+
+On Windows with Go 1.26.12, vet, tests with coverage and PostgreSQL, and
+golangci-lint 2.11.3 passed. Middleware coverage rose from 0% to 42.6%,
+JWT from 0% to 88.2% and routes from 0% to 92.9%. HTTP handlers, GORM, Redis and usecases each reported 100%.
+
+GO-2025-3884 had no patched gorilla/csrf version. Use Go cross-origin checks,
+exact scheme matching and a signed securecookie with a random header token.
+New tests reject missing or incorrect headers and tampered cookies. The final
+govulncheck v1.11.0 scan found no vulnerabilities. The final Linux run of
+go test ./... -race -count=1 passed on Go 1.26.12 with PostgreSQL enabled.
+
+Before release, publish the changes for review, enforce checks on main,
+verify the merged branch, and obtain an independent audit score of at least
+85/100 before tagging v0.2.0. No scoring rubric is included in this repository.

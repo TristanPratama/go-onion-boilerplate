@@ -3,7 +3,7 @@ package middleware
 import (
 	"crypto/rand"
 	"github.com/gin-gonic/gin"
-	"github.com/gorilla/csrf"
+
 	"github.com/stretchr/testify/require"
 	"go-onion-boilerplate/config"
 	"net/http/httptest"
@@ -37,12 +37,23 @@ func TestCORS(t *testing.T) {
 func TestCSRF(t *testing.T) {
 	r := gin.New()
 	r.Use(CSRFMiddleware(config.HTTP{CSRFSecret: rand.Text() + rand.Text(), CSRFSecure: true, CSRFTrustedOrigins: []string{"https://app.test"}}))
-	r.GET("/", func(c *gin.Context) { c.String(200, "%s", csrf.Token(c.Request)) })
+	r.GET("/", func(c *gin.Context) { c.String(200, "%s", c.GetString("csrf_token")) })
 	r.POST("/", func(c *gin.Context) { c.Status(204) })
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "https://api.test/", nil))
 	cookie := w.Result().Cookies()[0]
 	require.Equal(t, 3600, cookie.MaxAge)
+	require.True(t, cookie.HttpOnly && cookie.Secure)
+	for _, tc := range []struct{ token, cookie string }{{"", cookie.Value}, {"bad", cookie.Value}, {w.Body.String(), "tampered"}} {
+		req := httptest.NewRequest("POST", "https://api.test/", nil)
+		req.Header.Set("X-CSRF-Token", tc.token)
+		bad := *cookie
+		bad.Value = tc.cookie
+		req.AddCookie(&bad)
+		out := httptest.NewRecorder()
+		r.ServeHTTP(out, req)
+		require.Equal(t, 403, out.Code)
+	}
 	for origin, status := range map[string]int{"https://app.test": 204, "https://evil.test": 403, "http://app.test": 403} {
 		req := httptest.NewRequest("POST", "https://api.test/", nil)
 		req.Header.Set("Origin", origin)

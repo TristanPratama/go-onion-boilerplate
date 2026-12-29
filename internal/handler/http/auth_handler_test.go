@@ -6,6 +6,7 @@ import (
 	"go-onion-boilerplate/internal/domain"
 	delivery "go-onion-boilerplate/internal/handler/http"
 	"go-onion-boilerplate/internal/mocks"
+	"go-onion-boilerplate/internal/testutil"
 	"go-onion-boilerplate/internal/transport/request"
 	"go-onion-boilerplate/pkg/utils"
 	"net/http"
@@ -43,7 +44,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 		}
 	}
 
-	utils.RunStepCases(t, []utils.TestStepCase[*authHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*authHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *authHandlerDeps) {
@@ -53,7 +54,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", newReq(), h.SignUp)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", newReq(), h.SignUp)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
@@ -66,7 +67,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				invalid := map[string]any{"email": "sample@mail.com"}
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", invalid, h.SignUp)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", invalid, h.SignUp)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
@@ -84,7 +85,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", newReq(), h.SignUp)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signup", newReq(), h.SignUp)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
@@ -105,7 +106,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 		}
 	}
 
-	utils.RunStepCases(t, []utils.TestStepCase[*authHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*authHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *authHandlerDeps) {
@@ -115,7 +116,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", newReq(), h.SignIn)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", newReq(), h.SignIn)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
@@ -132,7 +133,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				invalid := map[string]any{"email": "sample@mail.com"}
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", invalid, h.SignIn)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", invalid, h.SignIn)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
@@ -151,7 +152,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", newReq(), h.SignIn)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", newReq(), h.SignIn)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
@@ -168,7 +169,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", newReq(), h.SignIn)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/signin", newReq(), h.SignIn)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {

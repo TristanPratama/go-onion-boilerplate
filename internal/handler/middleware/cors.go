@@ -61,19 +61,19 @@ func CORSMiddleware(cfg config.HTTP) gin.HandlerFunc {
 	}
 }
 
-func rejectCORSOrigin(c *gin.Context) bool {
+func rejectCORSOrigin(c *gin.Context) {
 	if c.Request.Method == http.MethodOptions {
 		c.AbortWithStatus(http.StatusForbidden)
-		return false
+		return
 	}
 
 	utils.ResponseForbidden(c, "Origin not allowed")
-	return false
+
 }
 
 func setCORSCommonHeaders(c *gin.Context, allowCredentials bool) {
 	// Vary header is important for caching
-	c.Header(headerVary, "Origin")
+	c.Writer.Header().Add(headerVary, "Origin")
 
 	if allowCredentials {
 		c.Header(headerAllowCredentials, "true")
@@ -124,9 +124,9 @@ func setCORSExposeHeaders(c *gin.Context, exposeHeaders string) {
 func buildLookupMap(values []string, normalize func(string) string) map[string]bool {
 	m := make(map[string]bool, len(values))
 	for _, v := range values {
-		key := v
+		key := strings.TrimSpace(v)
 		if normalize != nil {
-			key = normalize(v)
+			key = normalize(key)
 		}
 		m[key] = true
 	}

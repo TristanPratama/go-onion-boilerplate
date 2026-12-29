@@ -112,10 +112,9 @@ func StrictFormBinding(c *gin.Context, obj interface{}) error {
 
 	if err := c.Request.ParseForm(); err != nil {
 		return err
-	} else {
-		if err := validateAllowedKeys(c.Request.PostForm, allowed); err != nil {
-			return err
-		}
+	}
+	if err := validateAllowedKeys(c.Request.PostForm, allowed); err != nil {
+		return err
 	}
 
 	if c.ContentType() == "multipart/form-data" {

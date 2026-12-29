@@ -4,7 +4,8 @@ import (
 	"context"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/repository/gorm"
-	"go-onion-boilerplate/pkg/utils"
+	"go-onion-boilerplate/internal/testutil"
+
 	"go-onion-boilerplate/pkg/utils/constant"
 	"testing"
 	"time"
@@ -44,7 +45,7 @@ type todoDeps struct {
 
 func newTodoDeps(t *testing.T, input *domain.Todo, pg *domain.Pagination) *todoDeps {
 	t.Helper()
-	db, mock, cleanup := utils.SetupTestDB(t)
+	db, mock, cleanup := testutil.SetupTestDB(t)
 	t.Cleanup(cleanup)
 
 	return &todoDeps{
@@ -82,7 +83,7 @@ func newInputTodoNoTime() *domain.Todo {
 func TestCreateTodo(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*todoDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*todoDeps]{
 		{
 			Name: "success create",
 			Setup: func(d *todoDeps) {
@@ -148,7 +149,7 @@ func TestCreateTodo(t *testing.T) {
 func TestUpdateTodo(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*todoDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*todoDeps]{
 		{
 			Name: "success update",
 			Setup: func(d *todoDeps) {
@@ -209,7 +210,7 @@ func TestUpdateTodo(t *testing.T) {
 func TestFindByIDTodo(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*todoDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*todoDeps]{
 		{
 			Name: "success find",
 			Setup: func(d *todoDeps) {
@@ -244,7 +245,7 @@ func TestFindByIDTodo(t *testing.T) {
 func TestDeleteTodo(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*todoDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*todoDeps]{
 		{
 			Name: "success delete",
 			Setup: func(d *todoDeps) {
@@ -305,7 +306,7 @@ func TestDeleteTodo(t *testing.T) {
 func TestHardDeleteTodo(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*todoDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*todoDeps]{
 		{
 			Name: "success delete",
 			Setup: func(d *todoDeps) {
@@ -369,7 +370,7 @@ func TestListByUserIDTodo(t *testing.T) {
 	userID := int64(testTodoUserID)
 	keyword := listTodoKeyword
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*todoDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*todoDeps]{
 		{
 			Name: "success list",
 			Setup: func(d *todoDeps) {

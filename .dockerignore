@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.github
+*.md
+*.png
+*.exe
+*.out
+coverage.html
+**/*_test.go
+internal/mocks

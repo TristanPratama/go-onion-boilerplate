@@ -4,7 +4,8 @@ import (
 	"context"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/repository/gorm"
-	"go-onion-boilerplate/pkg/utils"
+	"go-onion-boilerplate/internal/testutil"
+
 	"go-onion-boilerplate/pkg/utils/constant"
 	"testing"
 	"time"
@@ -45,7 +46,7 @@ type userDeps struct {
 
 func newUserDeps(t *testing.T, input *domain.User, pg *domain.Pagination) *userDeps {
 	t.Helper()
-	db, mock, cleanup := utils.SetupTestDB(t)
+	db, mock, cleanup := testutil.SetupTestDB(t)
 	t.Cleanup(cleanup)
 
 	return &userDeps{
@@ -69,7 +70,7 @@ func newInputUser(now time.Time) *domain.User {
 func TestCreateUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success create",
 			Setup: func(d *userDeps) {
@@ -135,7 +136,7 @@ func TestCreateUser(t *testing.T) {
 func TestUpdateUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success update",
 			Setup: func(d *userDeps) {
@@ -197,7 +198,7 @@ func TestUpdateUser(t *testing.T) {
 func TestFindByIDUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success find",
 			Setup: func(d *userDeps) {
@@ -233,7 +234,7 @@ func TestFindByIDUser(t *testing.T) {
 func TestDeleteUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success delete",
 			Setup: func(d *userDeps) {
@@ -294,7 +295,7 @@ func TestDeleteUser(t *testing.T) {
 func TestHardDeleteUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success delete",
 			Setup: func(d *userDeps) {
@@ -354,7 +355,7 @@ func TestHardDeleteUser(t *testing.T) {
 func TestFindByEmailUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success find",
 			Setup: func(d *userDeps) {
@@ -390,7 +391,7 @@ func TestFindByEmailUser(t *testing.T) {
 func TestFindAllUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success find all",
 			Setup: func(d *userDeps) {
@@ -423,7 +424,7 @@ func TestFindAllUser(t *testing.T) {
 func TestListUser(t *testing.T) {
 	t.Parallel()
 
-	utils.RunRepoStepCases(t, []utils.TestRepoStepCase[*userDeps]{
+	testutil.RunRepoStepCases(t, []testutil.TestRepoStepCase[*userDeps]{
 		{
 			Name: "success find all pagination",
 			Setup: func(d *userDeps) {

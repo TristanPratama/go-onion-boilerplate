@@ -1,31 +1,13 @@
-FROM golang:alpine AS builder
-
-# Set necessary environmet variables needed for our image
-ENV GO111MODULE=on \
-    CGO_ENABLED=0 \
-    GOOS=linux \
-    GOARCH=amd64
-
-# Create app directory
-WORKDIR /app
-
-# Copy all other source code to work directory
+FROM golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o /app ./cmd/app
 
-# Download all the dependencies that are required
-RUN go mod tidy
-
-# Build the application
-RUN go build -o binary cmd/api/main.go
-
-# The lightweight scratch image we'll run our application within
-FROM alpine:latest
-
-# We have to copy the output from our builder stage
-COPY --from=builder /app .
-
-# Expose port
-EXPOSE 8080
-
-# Executable
-ENTRYPOINT ["./binary"]
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=build /app /app
+USER 65532:65532
+EXPOSE 8081
+ENTRYPOINT ["/app"]

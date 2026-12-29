@@ -2,6 +2,7 @@ package usecase_test
 
 import (
 	"context"
+	"go-onion-boilerplate/internal/testutil"
 	"testing"
 	"time"
 
@@ -9,7 +10,7 @@ import (
 	"go-onion-boilerplate/internal/mocks"
 
 	"go-onion-boilerplate/internal/usecase"
-	"go-onion-boilerplate/pkg/utils"
+
 	"go-onion-boilerplate/pkg/utils/constant"
 
 	"github.com/stretchr/testify/mock"
@@ -42,7 +43,7 @@ func TestAuthUsecase_SignUp(t *testing.T) {
 		}
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*authDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*authDeps]{
 		{
 			Name: "success",
 			Setup: func(d *authDeps) {
@@ -120,7 +121,7 @@ func TestAuthUC_SignIn(t *testing.T) {
 		}
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*authDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*authDeps]{
 		{
 			Name: "success",
 			Setup: func(d *authDeps) {

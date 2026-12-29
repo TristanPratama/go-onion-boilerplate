@@ -1,10 +1,11 @@
-package utils
+package testutil
 
 import (
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"go-onion-boilerplate/pkg/utils"
 	"net/http/httptest"
 	"sync"
 	"testing"
@@ -29,7 +30,7 @@ func ensureGinTestMode() {
 // Optional params map (1st vararg) sets URL route parameters.
 // Optional context map (2nd vararg) sets context values.
 // It also ensures Gin runs in test mode (gin.TestMode) once per test process.
-func RunJSONHandler(t *testing.T, method string, path string, payload any, fn func(*gin.Context), optParams ...map[string]any) (int, Response) {
+func RunJSONHandler(t *testing.T, method string, path string, payload any, fn func(*gin.Context), optParams ...map[string]any) (int, utils.Response) {
 	t.Helper()
 	ensureGinTestMode()
 
@@ -60,7 +61,7 @@ func RunJSONHandler(t *testing.T, method string, path string, payload any, fn fu
 
 	fn(c)
 
-	var resp Response
+	var resp utils.Response
 	if rec.Body.Len() > 0 {
 		err = json.Unmarshal(rec.Body.Bytes(), &resp)
 		require.NoError(t, err)
@@ -86,7 +87,7 @@ func SetupTestDB(t *testing.T) (*gorm.DB, sqlmock.Sqlmock, func()) {
 	require.NoError(t, err)
 
 	cleanup := func() {
-		db.Close()
+		_ = db.Close()
 	}
 
 	return gormDB, mock, cleanup

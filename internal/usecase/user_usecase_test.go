@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/mocks"
+	"go-onion-boilerplate/internal/testutil"
 	"go-onion-boilerplate/internal/usecase"
-	"go-onion-boilerplate/pkg/utils"
+
 	"go-onion-boilerplate/pkg/utils/constant"
 	"testing"
 	"time"
@@ -39,7 +40,7 @@ func TestUserUsecase_Create(t *testing.T) {
 		}
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*userDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {
@@ -115,7 +116,7 @@ func TestUserUsecase_Update(t *testing.T) {
 		}
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*userDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {
@@ -184,7 +185,7 @@ func TestUserUsecase_Update(t *testing.T) {
 
 func TestUserUseCase_GetByID(t *testing.T) {
 	t.Parallel()
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*userDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {
@@ -244,7 +245,7 @@ func TestUserUseCase_GetByID(t *testing.T) {
 
 func TestUserUseCase_FindAll(t *testing.T) {
 	t.Parallel()
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*userDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {
@@ -277,7 +278,7 @@ func TestUserUseCase_List(t *testing.T) {
 		return 1, 10, "", "created_at", "desc"
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*userDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {
@@ -317,7 +318,7 @@ func TestUserUseCase_List(t *testing.T) {
 
 func TestUserUsecase_Delete(t *testing.T) {
 	t.Parallel()
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*userDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*userDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userDeps) {

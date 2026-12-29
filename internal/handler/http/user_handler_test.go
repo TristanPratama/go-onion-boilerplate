@@ -5,6 +5,7 @@ import (
 	"go-onion-boilerplate/internal/domain"
 	delivery "go-onion-boilerplate/internal/handler/http"
 	"go-onion-boilerplate/internal/mocks"
+	"go-onion-boilerplate/internal/testutil"
 	"go-onion-boilerplate/internal/transport/request"
 	"go-onion-boilerplate/pkg/utils"
 	"go-onion-boilerplate/pkg/utils/constant"
@@ -41,7 +42,7 @@ func TestUserHandler_Create(t *testing.T) {
 		}
 	}
 
-	utils.RunStepCases(t, []utils.TestStepCase[*userHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*userHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userHandlerDeps) {
@@ -53,7 +54,7 @@ func TestUserHandler_Create(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/users", newReq(), h.Create, nil)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/users", newReq(), h.Create, nil)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
@@ -71,7 +72,7 @@ func TestUserHandler_Create(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/users", newReq(), h.Create, nil)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/users", newReq(), h.Create, nil)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
@@ -84,7 +85,7 @@ func TestUserHandler_Create(t *testing.T) {
 			Name: "error-validation",
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/users", request.CreateUserReq{}, h.Create)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/users", request.CreateUserReq{}, h.Create)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
@@ -103,7 +104,7 @@ func TestUserHandler_Update(t *testing.T) {
 		}
 	}
 
-	utils.RunStepCases(t, []utils.TestStepCase[*userHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*userHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userHandlerDeps) {
@@ -113,7 +114,7 @@ func TestUserHandler_Update(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -133,7 +134,7 @@ func TestUserHandler_Update(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -148,7 +149,7 @@ func TestUserHandler_Update(t *testing.T) {
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				invalid := map[string]any{"email": "invalid-email"}
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", invalid, h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", invalid, h.Update,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -162,7 +163,7 @@ func TestUserHandler_Update(t *testing.T) {
 			Name: "error-binding-uri",
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/users/abc", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/users/abc", newReq(), h.Update,
 					map[string]any{"id": "abc"},
 				)
 				return nil
@@ -176,7 +177,7 @@ func TestUserHandler_Update(t *testing.T) {
 			Name: "error-no-fields-to-update",
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", request.UpdateUserReq{}, h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/users/1", request.UpdateUserReq{}, h.Update,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -193,7 +194,7 @@ func TestUserHandler_Update(t *testing.T) {
 func TestUserHandler_List(t *testing.T) {
 	t.Parallel()
 
-	utils.RunStepCases(t, []utils.TestStepCase[*userHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*userHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userHandlerDeps) {
@@ -208,7 +209,7 @@ func TestUserHandler_List(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users?page=2&limit=5", nil, h.List,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users?page=2&limit=5", nil, h.List,
 					nil, nil)
 				return nil
 			},
@@ -240,7 +241,7 @@ func TestUserHandler_List(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users?page=2&limit=5", nil, h.List,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users?page=2&limit=5", nil, h.List,
 					nil, nil)
 				return nil
 			},
@@ -254,7 +255,7 @@ func TestUserHandler_List(t *testing.T) {
 			Name: "error-validation",
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users?page=abc", nil, h.List)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users?page=abc", nil, h.List)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
@@ -268,7 +269,7 @@ func TestUserHandler_List(t *testing.T) {
 func TestUserHandler_Delete(t *testing.T) {
 	t.Parallel()
 
-	utils.RunStepCases(t, []utils.TestStepCase[*userHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*userHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userHandlerDeps) {
@@ -276,7 +277,7 @@ func TestUserHandler_Delete(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/users/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/users/1", nil, h.Delete,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -293,7 +294,7 @@ func TestUserHandler_Delete(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/users/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/users/1", nil, h.Delete,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -307,7 +308,7 @@ func TestUserHandler_Delete(t *testing.T) {
 			Name: "error-validation",
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/users/abc", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/users/abc", nil, h.Delete,
 					map[string]any{"id": "abc"},
 				)
 				return nil
@@ -322,7 +323,7 @@ func TestUserHandler_Delete(t *testing.T) {
 
 func TestUserHandler_FindAll(t *testing.T) {
 	t.Parallel()
-	utils.RunStepCases(t, []utils.TestStepCase[*userHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*userHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userHandlerDeps) {
@@ -333,7 +334,7 @@ func TestUserHandler_FindAll(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users/all", nil, h.FindAll)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users/all", nil, h.FindAll)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
@@ -351,7 +352,7 @@ func TestUserHandler_FindAll(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users/all", nil, h.FindAll)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users/all", nil, h.FindAll)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *userHandlerDeps, err error) {
@@ -366,7 +367,7 @@ func TestUserHandler_FindAll(t *testing.T) {
 func TestUserHandler_GetByID(t *testing.T) {
 	t.Parallel()
 
-	utils.RunStepCases(t, []utils.TestStepCase[*userHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*userHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *userHandlerDeps) {
@@ -375,7 +376,7 @@ func TestUserHandler_GetByID(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users/1", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users/1", nil, h.GetByID,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -396,7 +397,7 @@ func TestUserHandler_GetByID(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users/1", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users/1", nil, h.GetByID,
 					map[string]any{"id": int64(1)},
 				)
 				return nil
@@ -410,7 +411,7 @@ func TestUserHandler_GetByID(t *testing.T) {
 			Name: "error-validation",
 			Exec: func(ctx context.Context, d *userHandlerDeps) error {
 				h := delivery.NewUserHandler(d.userUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/users/abc", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/users/abc", nil, h.GetByID,
 					map[string]any{"id": "abc"},
 				)
 				return nil

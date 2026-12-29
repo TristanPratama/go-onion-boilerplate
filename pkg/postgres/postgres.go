@@ -104,7 +104,7 @@ func (p *Postgres) Close() {
 	if p.DB != nil {
 		sqlDB, err := p.DB.DB()
 		if err == nil {
-			sqlDB.Close()
+			_ = sqlDB.Close()
 		}
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"go-onion-boilerplate/internal/domain"
 	delivery "go-onion-boilerplate/internal/handler/http"
 	"go-onion-boilerplate/internal/mocks"
+	"go-onion-boilerplate/internal/testutil"
 	"go-onion-boilerplate/internal/transport/request"
 	"go-onion-boilerplate/pkg/utils"
 	"go-onion-boilerplate/pkg/utils/constant"
@@ -41,7 +42,7 @@ func TestTodoHandler_Create(t *testing.T) {
 		}
 	}
 
-	utils.RunStepCases(t, []utils.TestStepCase[*todoHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*todoHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
@@ -56,7 +57,7 @@ func TestTodoHandler_Create(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", newReq(), h.Create, map[string]any{"id": int64(1)},
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", newReq(), h.Create, map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
 			},
@@ -75,7 +76,7 @@ func TestTodoHandler_Create(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", newReq(), h.Create, map[string]any{"id": int64(1)},
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", newReq(), h.Create, map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
 			},
@@ -89,7 +90,7 @@ func TestTodoHandler_Create(t *testing.T) {
 			Name: "error-missing-user-id",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", newReq(), h.Create)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", newReq(), h.Create)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *todoHandlerDeps, err error) {
@@ -102,7 +103,7 @@ func TestTodoHandler_Create(t *testing.T) {
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				invalid := map[string]any{"completed": "invalid-bool"}
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", invalid, h.Create,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPost, "/api/v1/todos", invalid, h.Create,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -126,7 +127,7 @@ func TestTodoHandler_Update(t *testing.T) {
 		}
 	}
 
-	utils.RunStepCases(t, []utils.TestStepCase[*todoHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*todoHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
@@ -143,7 +144,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -165,7 +166,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -180,7 +181,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				invalid := map[string]any{"completed": "invalid-bool"}
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", invalid, h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", invalid, h.Update,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -194,7 +195,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			Name: "error-missing-user-id",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)})
 				return nil
 			},
@@ -211,7 +212,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(2)})
 				return nil
@@ -225,7 +226,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			Name: "error-binding-uri",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/abc", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/abc", newReq(), h.Update,
 					map[string]any{"id": "abc"},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -239,7 +240,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			Name: "error-no-request-fields",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", nil, h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", nil, h.Update,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -256,7 +257,7 @@ func TestTodoHandler_Update(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodPut, "/api/v1/todos/1", newReq(), h.Update,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -272,7 +273,7 @@ func TestTodoHandler_Update(t *testing.T) {
 func TestTodoHandler_GetByID(t *testing.T) {
 	t.Parallel()
 
-	utils.RunStepCases(t, []utils.TestStepCase[*todoHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*todoHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
@@ -280,7 +281,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -297,7 +298,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -311,7 +312,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 			Name: "error-missing-user-id",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
 					map[string]any{"id": int64(1)})
 				return nil
 			},
@@ -324,7 +325,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 			Name: "error-validation",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/abc", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/abc", nil, h.GetByID,
 					map[string]any{"id": "abc"},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -341,7 +342,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos/1", nil, h.GetByID,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(2)})
 				return nil
@@ -357,7 +358,7 @@ func TestTodoHandler_GetByID(t *testing.T) {
 func TestTodoHandler_Delete(t *testing.T) {
 	t.Parallel()
 
-	utils.RunStepCases(t, []utils.TestStepCase[*todoHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*todoHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
@@ -367,7 +368,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -384,7 +385,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -403,7 +404,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -417,7 +418,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 			Name: "error-missing-user-id",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
 					map[string]any{"id": int64(1)})
 				return nil
 			},
@@ -434,7 +435,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/1", nil, h.Delete,
 					map[string]any{"id": int64(1)},
 					map[string]any{"user_id": uint64(2)})
 				return nil
@@ -448,7 +449,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 			Name: "error-binding-uri",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/abc", nil, h.Delete,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodDelete, "/api/v1/todos/abc", nil, h.Delete,
 					map[string]any{"id": "abc"},
 					map[string]any{"user_id": uint64(1)})
 				return nil
@@ -464,7 +465,7 @@ func TestTodoHandler_Delete(t *testing.T) {
 func TestTodoHandler_List(t *testing.T) {
 	t.Parallel()
 
-	utils.RunStepCases(t, []utils.TestStepCase[*todoHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*todoHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoHandlerDeps) {
@@ -479,7 +480,7 @@ func TestTodoHandler_List(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=2&limit=5&keyword=milk&sort=created_at&order=asc", nil, h.List,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=2&limit=5&keyword=milk&sort=created_at&order=asc", nil, h.List,
 					nil, map[string]any{"user_id": uint64(1)})
 				return nil
 			},
@@ -511,7 +512,7 @@ func TestTodoHandler_List(t *testing.T) {
 			},
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=2&limit=5&keyword=milk&sort=created_at&order=asc", nil, h.List,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=2&limit=5&keyword=milk&sort=created_at&order=asc", nil, h.List,
 					nil, map[string]any{"user_id": uint64(1)})
 				return nil
 			},
@@ -525,7 +526,7 @@ func TestTodoHandler_List(t *testing.T) {
 			Name: "error-missing-user-id",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=2&limit=5&keyword=milk&sort=created_at&order=asc", nil, h.List)
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=2&limit=5&keyword=milk&sort=created_at&order=asc", nil, h.List)
 				return nil
 			},
 			AssertWithDeps: func(t *testing.T, d *todoHandlerDeps, err error) {
@@ -537,7 +538,7 @@ func TestTodoHandler_List(t *testing.T) {
 			Name: "error-validation",
 			Exec: func(ctx context.Context, d *todoHandlerDeps) error {
 				h := delivery.NewTodoHandler(d.todoUC, d.binder, d.logger)
-				d.httpCode, d.resp = utils.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=invalid&limit=5", nil, h.List,
+				d.httpCode, d.resp = testutil.RunJSONHandler(t, http.MethodGet, "/api/v1/todos?page=invalid&limit=5", nil, h.List,
 					nil, map[string]any{"user_id": uint64(1)})
 				return nil
 			},

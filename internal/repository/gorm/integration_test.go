@@ -31,7 +31,7 @@ func TestPostgresInvariants(t *testing.T) {
 	require.NoError(t, err)
 	pool, err := root.DB()
 	require.NoError(t, err)
-	defer pool.Close()
+	defer func() { _ = pool.Close() }()
 	schema := "test_" + strings.ToLower(rand.Text())
 	require.NoError(t, root.Exec("CREATE SCHEMA "+schema).Error)
 	defer func() { require.NoError(t, root.Exec("DROP SCHEMA "+schema+" CASCADE").Error) }()
@@ -42,7 +42,7 @@ func TestPostgresInvariants(t *testing.T) {
 	require.NoError(t, err)
 	sqlDB, err := db.DB()
 	require.NoError(t, err)
-	defer sqlDB.Close()
+	defer func() { _ = sqlDB.Close() }()
 	migrate := func(file string) {
 		data, e := os.ReadFile("../../database/migration/" + file + ".sql")
 		require.NoError(t, e)

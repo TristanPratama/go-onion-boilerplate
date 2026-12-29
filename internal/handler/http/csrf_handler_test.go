@@ -6,6 +6,7 @@ import (
 	"go-onion-boilerplate/config"
 	delivery "go-onion-boilerplate/internal/handler/http"
 	"go-onion-boilerplate/internal/handler/middleware"
+	"go-onion-boilerplate/internal/testutil"
 	"go-onion-boilerplate/pkg/utils"
 	"net/http"
 	"net/http/httptest"
@@ -27,7 +28,7 @@ func newCSRFHandlerDeps(t *testing.T) *csrfHandlerDeps {
 
 func TestCSRFHandler_GetToken(t *testing.T) {
 	t.Parallel()
-	utils.RunStepCases(t, []utils.TestStepCase[*csrfHandlerDeps]{
+	testutil.RunStepCases(t, []testutil.TestStepCase[*csrfHandlerDeps]{
 		{
 			Name: "success",
 			Setup: func(d *csrfHandlerDeps) {

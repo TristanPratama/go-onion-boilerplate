@@ -4,8 +4,9 @@ import (
 	"context"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/mocks"
+	"go-onion-boilerplate/internal/testutil"
 	"go-onion-boilerplate/internal/usecase"
-	"go-onion-boilerplate/pkg/utils"
+
 	"go-onion-boilerplate/pkg/utils/constant"
 	"testing"
 
@@ -33,7 +34,7 @@ func TestTodoUsecase_Create(t *testing.T) {
 		}
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*todoDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*todoDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {
@@ -73,7 +74,7 @@ func TestTodoUsecase_Update(t *testing.T) {
 		}
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*todoDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*todoDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {
@@ -103,7 +104,7 @@ func TestTodoUsecase_Update(t *testing.T) {
 func TestTodoUsecase_GetByID(t *testing.T) {
 	t.Parallel()
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*todoDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*todoDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {
@@ -133,7 +134,7 @@ func TestTodoUsecase_GetByID(t *testing.T) {
 func TestTodoUsecase_Delete(t *testing.T) {
 	t.Parallel()
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*todoDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*todoDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {
@@ -177,7 +178,7 @@ func TestTodoUsecase_FindByUserID(t *testing.T) {
 		return 1, 1, 10, "", "created_at", "desc"
 	}
 
-	utils.RunUsecaseStepCases(t, []utils.TestUsecaseStepCase[*todoDeps]{
+	testutil.RunUsecaseStepCases(t, []testutil.TestUsecaseStepCase[*todoDeps]{
 		{
 			Name: "success",
 			Setup: func(d *todoDeps) {

@@ -58,14 +58,14 @@ func (u *authUsecase) SignIn(ctx context.Context, request *request.SignInReq) (s
 	user, err := u.userRepo.FindByEmail(ctx, request.Email)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return "", errors.New("user not found")
+			return "", domain.ErrUnauthorized
 		}
 
 		return "", err
 	}
 
 	if !u.crypto.ValidatePassword(ctx, user.Password, request.Password) {
-		return "", errors.New("invalid password")
+		return "", domain.ErrUnauthorized
 	}
 
 	accessToken, err := u.jwtSvc.GenerateToken(ctx, user.ID, user.Email)

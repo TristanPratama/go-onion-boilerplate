@@ -3,6 +3,7 @@ package http_test
 import (
 	"context"
 	"errors"
+	"go-onion-boilerplate/internal/domain"
 	delivery "go-onion-boilerplate/internal/handler/http"
 	"go-onion-boilerplate/internal/mocks"
 	"go-onion-boilerplate/internal/transport/request"
@@ -38,7 +39,7 @@ func TestAuthHandler_SignUp(t *testing.T) {
 	newReq := func() request.SignUpReq {
 		return request.SignUpReq{
 			Email:    "sample@mail.com",
-			Password: "12345678",
+			Password: "Pass1234",
 		}
 	}
 
@@ -155,7 +156,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
 				require.NoError(t, err)
-				require.Equal(t, http.StatusBadRequest, d.httpCode)
+				require.Equal(t, http.StatusInternalServerError, d.httpCode)
 			},
 		},
 		{
@@ -163,7 +164,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			Setup: func(d *authHandlerDeps) {
 				d.authUC.On("SignIn", mock.Anything, mock.MatchedBy(func(r *request.SignInReq) bool {
 					return r != nil && r.Email == newReq().Email && r.Password == newReq().Password
-				})).Return("", errors.New("invalid password")).Once()
+				})).Return("", domain.ErrUnauthorized).Once()
 			},
 			Exec: func(ctx context.Context, d *authHandlerDeps) error {
 				h := delivery.NewAuthHandler(d.authUC, d.binder, d.logger)
@@ -172,7 +173,7 @@ func TestAuthHandler_SignIn(t *testing.T) {
 			},
 			AssertWithDeps: func(t *testing.T, d *authHandlerDeps, err error) {
 				require.NoError(t, err)
-				require.Equal(t, http.StatusBadRequest, d.httpCode)
+				require.Equal(t, http.StatusUnauthorized, d.httpCode)
 			},
 		},
 	}, newAuthHandlerDeps)

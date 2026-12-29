@@ -1,6 +1,7 @@
 package http
 
 import (
+	"errors"
 	"go-onion-boilerplate/internal/domain"
 	"go-onion-boilerplate/internal/transport/request"
 	"go-onion-boilerplate/pkg/logger"
@@ -73,7 +74,11 @@ func (h *AuthHandler) SignIn(c *gin.Context) {
 
 	token, err := h.AuthUC.SignIn(c.Request.Context(), &req)
 	if err != nil {
-		utils.ResponseBadRequest(c, "", err.Error())
+		if errors.Is(err, domain.ErrUnauthorized) {
+			utils.ResponseUnauthorized(c, domain.ErrUnauthorized.Error())
+		} else {
+			utils.ResponseInternalServerError(c, "internal server error")
+		}
 		return
 	}
 

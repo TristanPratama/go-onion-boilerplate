@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"go-onion-boilerplate/pkg/utils/helper"
+
 	"io"
 	"net/url"
 	"reflect"
@@ -110,7 +110,9 @@ func StrictQueryBinding(c *gin.Context, obj interface{}) error {
 func StrictFormBinding(c *gin.Context, obj interface{}) error {
 	allowed := GetAllowedFields(obj, "form")
 
-	if err := c.Request.ParseForm(); err == nil {
+	if err := c.Request.ParseForm(); err != nil {
+		return err
+	} else {
 		if err := validateAllowedKeys(c.Request.PostForm, allowed); err != nil {
 			return err
 		}
@@ -118,7 +120,9 @@ func StrictFormBinding(c *gin.Context, obj interface{}) error {
 
 	if c.ContentType() == "multipart/form-data" {
 		form, err := c.MultipartForm()
-		if err == nil {
+		if err != nil {
+			return err
+		} else {
 			if err := validateAllowedKeys(form.Value, allowed); err != nil {
 				return err
 			}
@@ -155,8 +159,6 @@ func (b *Binder) BindQuery(c *gin.Context, obj interface{}) error {
 		return errors.New("binding_target_must_be_struct_pointer")
 	}
 
-	helper.RecursiveSanitize(val.Elem())
-
 	if err := b.validator.Struct(obj); err != nil {
 		return err
 	}
@@ -177,8 +179,6 @@ func (b *Binder) BindJSON(c *gin.Context, obj interface{}) error {
 	if val.Kind() != reflect.Ptr || val.Elem().Kind() != reflect.Struct {
 		return errors.New("binding_target_must_be_struct_pointer")
 	}
-
-	helper.RecursiveSanitize(val.Elem())
 
 	if err := b.validator.Struct(obj); err != nil {
 		return err
@@ -201,8 +201,6 @@ func (b *Binder) BindForm(c *gin.Context, obj interface{}) error {
 		return errors.New("binding_target_must_be_struct_pointer")
 	}
 
-	helper.RecursiveSanitize(val.Elem())
-
 	if err := b.validator.Struct(obj); err != nil {
 		return err
 	}
@@ -219,8 +217,6 @@ func (b *Binder) BindUri(c *gin.Context, obj interface{}) error {
 	if val.Kind() != reflect.Ptr || val.Elem().Kind() != reflect.Struct {
 		return errors.New("binding_target_must_be_struct_pointer")
 	}
-
-	helper.RecursiveSanitize(val.Elem())
 
 	if err := b.validator.Struct(obj); err != nil {
 		return err

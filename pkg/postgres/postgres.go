@@ -28,7 +28,7 @@ type Postgres struct {
 	connTimeout  time.Duration
 }
 
-func New(cfg config.Postgres, opts ...OptionDB) (*Postgres, error) {
+func New(cfg config.Postgres, mode string, opts ...OptionDB) (*Postgres, error) {
 	pgDB := &Postgres{
 		maxPoolSize:  _defaultMaxPoolSize,
 		connAttempts: _defaultConnAttempts,
@@ -43,7 +43,7 @@ func New(cfg config.Postgres, opts ...OptionDB) (*Postgres, error) {
 		Scheme:   "postgres",
 		Host:     fmt.Sprintf("%s:%s", cfg.Host, cfg.Port),
 		Path:     "/" + cfg.Name,
-		RawQuery: url.Values{"sslmode": []string{"disable"}}.Encode(),
+		RawQuery: url.Values{"sslmode": []string{cfg.SSLMode}}.Encode(),
 	}
 
 	if strings.TrimSpace(cfg.Password) != "" {
@@ -54,8 +54,12 @@ func New(cfg config.Postgres, opts ...OptionDB) (*Postgres, error) {
 
 	dsn := pgURL.String()
 
+	level := logger.Warn
+	if mode == "development" {
+		level = logger.Info
+	}
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
+		Logger: logger.Default.LogMode(level),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("postgres - New - gorm.Open: %w", err)

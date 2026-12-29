@@ -2,9 +2,11 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/ilyakaznacheev/cleanenv"
 	"github.com/subosito/gotenv"
@@ -40,6 +42,7 @@ type (
 		User     string `env-required:"true" env:"DB_USER"`
 		Password string `env-required:"true" env:"DB_PASSWORD"`
 		Name     string `env-required:"true" env:"DB_NAME"`
+		SSLMode  string `env:"DB_SSLMODE" env-default:"verify-full"`
 		PoolMax  int    `env:"DB_POOL_MAX" env-default:"10"`
 	}
 
@@ -55,20 +58,22 @@ type (
 		Port string `env-required:"true" env:"API_PORT"`
 		// Cors -.
 		CORSEnabled          bool     `env:"CORS_ENABLED" env-default:"true"`
-		CORSAllowOrigins     []string `env:"CORS_ALLOW_ORIGINS" env-default:"*"`
+		CORSAllowOrigins     []string `env:"CORS_ALLOW_ORIGINS"`
 		CORSAllowMethods     []string `env:"CORS_ALLOW_METHODS" env-default:"GET,POST,PUT,PATCH,DELETE,OPTIONS"`
 		CORSAllowHeaders     []string `env:"CORS_ALLOW_HEADERS" env-default:"Content-Type,Authorization,X-CSRF-Token,X-Requested-With"`
 		CORSExposeHeaders    []string `env:"CORS_EXPOSE_HEADERS" env-default:"Content-Length,X-CSRF-Token"`
-		CORSAllowCredentials bool     `env:"CORS_ALLOW_CREDENTIALS" env-default:"true"`
+		CORSAllowCredentials bool     `env:"CORS_ALLOW_CREDENTIALS" env-default:"false"`
 		CORSMaxAge           int      `env:"CORS_MAX_AGE" env-default:"86400"` // 24 hours
 		// Rate Limiting -.
 		RateLimitEnabled  bool   `env:"RATE_LIMIT_ENABLED" env-default:"true"`
 		RateLimitRequests int    `env:"RATE_LIMIT_REQUESTS" env-default:"100"`
 		RateLimitPeriod   string `env:"RATE_LIMIT_PERIOD" env-default:"1m"`
 		// CSRF -.
-		CSRFEnabled bool   `env:"CSRF_ENABLED" env-default:"true"`
-		CSRFSecret  string `env:"CSRF_SECRET" env-default:"32-byte-long-csrf-secret-key!!!"`
-		CSRFSecure  bool   `env:"CSRF_SECURE" env-default:"false"`
+		CSRFEnabled        bool     `env:"CSRF_ENABLED" env-default:"false"`
+		CSRFSecret         string   `env:"CSRF_SECRET" env-required:"true"`
+		BodyLimit          int64    `env:"HTTP_BODY_LIMIT" env-default:"1048576"`
+		CSRFTrustedOrigins []string `env:"CSRF_TRUSTED_ORIGINS"`
+		CSRFSecure         bool     `env:"CSRF_SECURE" env-default:"true"`
 	}
 
 	// JWT -.
@@ -93,6 +98,9 @@ func NewConfig() (*Config, error) {
 		return nil, err
 	}
 
+	if err := cfg.validate(); err != nil {
+		return nil, err
+	}
 	return cfg, nil
 }
 
@@ -124,4 +132,43 @@ func findRootFromDir(startDir string) (string, error) {
 		}
 		dir = parent
 	}
+}
+
+func (c Config) validate() error {
+	for key, secret := range map[string]string{"JWT_SECRET": c.SecretKey, "CSRF_SECRET": c.CSRFSecret} {
+		distinct := map[byte]bool{}
+		for _, b := range []byte(secret) {
+			distinct[b] = true
+		}
+		if len(strings.TrimSpace(secret)) < 32 || len(distinct) < 8 || strings.Contains(strings.ToLower(secret), "change-me") {
+			return fmt.Errorf("%s requires at least 32 random bytes", key)
+		}
+	}
+	if c.SecretKey == c.CSRFSecret {
+		return fmt.Errorf("JWT_SECRET and CSRF_SECRET must differ")
+	}
+	if c.BodyLimit <= 0 || strings.TrimSpace(c.Issuer) == "" || c.TokenExpiration <= 0 {
+		return fmt.Errorf("invalid HTTP_BODY_LIMIT, JWT_ISSUER or JWT_TOKEN_EXPIRATION")
+	}
+	for _, list := range [][]string{c.CORSAllowOrigins, c.CSRFTrustedOrigins} {
+		for _, origin := range list {
+			u, err := url.Parse(origin)
+			if err != nil || u.Hostname() == "" || (u.Scheme != "http" && u.Scheme != "https") || origin != u.Scheme+"://"+u.Host || strings.Contains(origin, "*") {
+				return fmt.Errorf("invalid trusted origin %q", origin)
+			}
+		}
+	}
+	switch c.SSLMode {
+	case "verify-full", "verify-ca", "require":
+	case "disable":
+		if c.Mode != "development" && c.Mode != "test" {
+			return fmt.Errorf("DB_SSLMODE=disable requires development or test mode")
+		}
+	default:
+		return fmt.Errorf("invalid DB_SSLMODE")
+	}
+	if c.CSRFEnabled && !c.CSRFSecure && c.Mode == "production" {
+		return fmt.Errorf("CSRF_SECURE required in production")
+	}
+	return nil
 }

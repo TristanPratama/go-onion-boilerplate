@@ -38,7 +38,7 @@ func TestUserHandler_Create(t *testing.T) {
 	newReq := func() request.CreateUserReq {
 		return request.CreateUserReq{
 			Email:    "john.doe@example.com",
-			Password: "password123",
+			Password: "Password123",
 		}
 	}
 

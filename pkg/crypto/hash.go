@@ -11,7 +11,7 @@ type HashService interface {
 	ValidatePassword(ctx context.Context, hashedPassword, plainPassword string) (isValid bool)
 }
 
-const HashingCost int = 4 // if under 4, it will return error, see golang.org/x/crypto/bcrypt/bcrypt.go:289
+const HashingCost = 12
 
 type hashService struct {
 	bcryptHashingCost int

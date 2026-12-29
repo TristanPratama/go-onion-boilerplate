@@ -49,6 +49,7 @@ func SetupRoutes(deps *container.Container) *gin.Engine {
 		router.Use(middleware.SetupRateLimiter(deps.Infra.Redis, deps.Infra.Config.HTTP))
 	}
 
+	router.Use(middleware.BodyLimit(deps.Infra.Config.HTTP.BodyLimit))
 	// CSRF Protection
 	if deps.Infra.Config.HTTP.CSRFEnabled {
 		router.Use(middleware.CSRFMiddleware(deps.Infra.Config.HTTP))
@@ -57,11 +58,9 @@ func SetupRoutes(deps *container.Container) *gin.Engine {
 		httpHandler.NewCSRFHandler(router.Group(""))
 	}
 
-	// Swagger documentation
-	// swaggerHandler := ginSwagger.DisablingWrapHandler(swaggerFiles.Handler, "DISABLE_SWAGGER_HTTP_HANDLER")
-	swaggerHandler := ginSwagger.WrapHandler(swaggerFiles.Handler, ginSwagger.PersistAuthorization(true))
-	router.GET("/swagger/*any", swaggerHandler)
-
+	if deps.Infra.Config.App.Mode == "development" {
+		router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	}
 	// Health check
 	router.GET("/healthz", func(c *gin.Context) {
 		utils.ResponseSuccessWithMessage(c, "ok", nil)

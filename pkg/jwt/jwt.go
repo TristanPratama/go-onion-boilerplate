@@ -61,7 +61,7 @@ func (s *jwtService) ValidateToken(ctx context.Context, tokenString string) (*Cl
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
 		return []byte(s.secretKey), nil
-	})
+	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer(s.issuer), jwt.WithExpirationRequired())
 
 	if err != nil {
 		if errors.Is(err, jwt.ErrTokenExpired) {

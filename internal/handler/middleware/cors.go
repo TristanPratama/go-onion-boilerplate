@@ -25,7 +25,7 @@ const (
 func CORSMiddleware(cfg config.HTTP) gin.HandlerFunc {
 	// Pre-compute values for performance
 	allowOrigins := buildLookupMap(cfg.CORSAllowOrigins, nil)
-	allowAllOrigins := len(cfg.CORSAllowOrigins) == 1 && cfg.CORSAllowOrigins[0] == "*"
+
 	allowMethods := strings.Join(cfg.CORSAllowMethods, ", ")
 	allowMethodsMap := buildLookupMap(cfg.CORSAllowMethods, strings.ToUpper)
 	allowHeaders := strings.Join(cfg.CORSAllowHeaders, ", ")
@@ -40,10 +40,11 @@ func CORSMiddleware(cfg config.HTTP) gin.HandlerFunc {
 			return
 		}
 
-		if !handleCORSOrigin(c, origin, allowAllOrigins, allowOrigins, cfg.CORSAllowCredentials) {
+		if !allowOrigins[origin] {
+			rejectCORSOrigin(c)
 			return
 		}
-
+		c.Header(headerAllowOrigin, origin)
 		setCORSCommonHeaders(c, cfg.CORSAllowCredentials)
 
 		if c.Request.Method == http.MethodOptions {
@@ -58,29 +59,6 @@ func CORSMiddleware(cfg config.HTTP) gin.HandlerFunc {
 		setCORSExposeHeaders(c, exposeHeaders)
 		c.Next()
 	}
-}
-
-func handleCORSOrigin(c *gin.Context, origin string, allowAllOrigins bool, allowOrigins map[string]bool, allowCredentials bool) bool {
-	if allowAllOrigins {
-		setAllowOriginHeader(c, origin, allowCredentials)
-		return true
-	}
-
-	if isOriginAllowed(origin, allowOrigins) {
-		c.Header(headerAllowOrigin, origin)
-		return true
-	}
-
-	return rejectCORSOrigin(c)
-}
-
-func setAllowOriginHeader(c *gin.Context, origin string, allowCredentials bool) {
-	if allowCredentials {
-		c.Header(headerAllowOrigin, origin)
-		return
-	}
-
-	c.Header(headerAllowOrigin, "*")
 }
 
 func rejectCORSOrigin(c *gin.Context) bool {
@@ -153,28 +131,4 @@ func buildLookupMap(values []string, normalize func(string) string) map[string]b
 		m[key] = true
 	}
 	return m
-}
-
-// isOriginAllowed checks if origin is in allowed list
-// Supports exact match and wildcard subdomains
-func isOriginAllowed(origin string, allowedOrigins map[string]bool) bool {
-	// Exact match
-	if allowedOrigins[origin] {
-		return true
-	}
-
-	// Check for wildcard subdomain patterns (e.g., "*.example.com")
-	for allowed := range allowedOrigins {
-		if strings.HasPrefix(allowed, "*.") {
-			domain := allowed[2:]
-			if strings.HasSuffix(origin, domain) {
-				prefix := strings.TrimSuffix(origin, domain)
-				if strings.HasSuffix(prefix, ".") || strings.HasSuffix(prefix, "://") {
-					return true
-				}
-			}
-		}
-	}
-
-	return false
 }

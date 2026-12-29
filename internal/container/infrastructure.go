@@ -23,7 +23,7 @@ type InfraContainer struct {
 func newInfraContainer(cfg *config.Config) (*InfraContainer, error) {
 	log := logger.New(cfg.Log.Level)
 
-	pgsql, err := postgres.New(cfg.Postgres, postgres.MaxPoolSize(cfg.Postgres.PoolMax))
+	pgsql, err := postgres.New(cfg.Postgres, cfg.App.Mode, postgres.MaxPoolSize(cfg.Postgres.PoolMax))
 	if err != nil {
 		log.Fatal(fmt.Errorf("app - Run - Infra - postgres.New: %w", err))
 		return nil, err
